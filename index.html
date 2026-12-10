@@ -21,6 +21,7 @@
       --border: #e2e8f0;
       --danger: #dc2626;
       --success: #16a34a;
+      --edit-blue: #2563eb;
       --radius: 12px;
     }
 
@@ -99,6 +100,10 @@
       padding: 14px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }
+    .panel.editing-mode {
+      border: 2px solid var(--edit-blue);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.12);
+    }
     .panel h2 { font-size: 1rem; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     
     .txn-badge {
@@ -110,13 +115,34 @@
       border-radius: 6px;
       border: 1px solid #fde68a;
     }
+    .txn-badge.editing {
+      background: #dbeafe;
+      color: #1e40af;
+      border-color: #93c5fd;
+    }
+
+    .edit-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .edit-banner.open { display: flex; }
 
     .order-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .field-wrap { display: flex; flex-direction: column; gap: 3px; }
     .field-wrap.full { grid-column: 1 / -1; }
     .field-wrap label { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
 
-    .delivery-box {
+    .sub-box {
       grid-column: 1 / -1;
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -126,8 +152,8 @@
       flex-direction: column;
       gap: 8px;
     }
-    .delivery-box.open { display: flex; }
-    .delivery-box-title {
+    .sub-box.open { display: flex; }
+    .sub-box-title {
       font-size: 0.76rem;
       font-weight: 700;
       text-transform: uppercase;
@@ -144,6 +170,11 @@
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       align-items: end;
+    }
+    .prepaid-row {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 8px;
     }
     
     input, select, textarea {
@@ -176,6 +207,7 @@
     }
     .toggle-btn.active { background: var(--primary); color: #fff; }
     .toggle-btn.uber-yes.active { background: #000000; color: #ffffff; }
+    .toggle-btn.prepaid-yes.active { background: var(--success); color: #ffffff; }
 
     .cart-list { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; margin-bottom: 12px; }
     .cart-item {
@@ -192,12 +224,26 @@
     .cart-item-title { font-weight: 600; font-size: 0.9rem; }
     .cart-item-meta { font-size: 0.78rem; color: var(--muted); }
     .cart-item-note { font-size: 0.78rem; color: var(--accent-hover); font-style: italic; margin-top: 2px; }
-    .cart-item-right { text-align: right; }
+    .cart-item-extra { font-size: 0.76rem; color: var(--primary); font-weight: 600; margin-top: 2px; }
+    .cart-item-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
     .cart-item-price { font-weight: 700; font-size: 0.9rem; }
-    .remove-btn { color: var(--danger); background: none; border: none; font-size: 0.75rem; cursor: pointer; margin-top: 4px; text-decoration: underline; }
+    .qty-controls { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .qty-step-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .remove-btn { color: var(--danger); background: none; border: none; font-size: 0.75rem; cursor: pointer; text-decoration: underline; }
 
     .totals { border-top: 1px dashed var(--border); padding-top: 10px; font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; }
     .total-row { display: flex; justify-content: space-between; align-items: center; }
+    .total-row.prepaid-line { color: var(--success); font-weight: 700; }
     .total-row.grand { font-size: 1.15rem; font-weight: 800; color: var(--primary); border-top: 1px solid var(--border); padding-top: 8px; margin-top: 4px; }
 
     .btn-primary {
@@ -213,6 +259,8 @@
       margin-top: 12px;
     }
     .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary.editing { background: var(--edit-blue); }
+    .btn-primary.editing:hover { background: #1d4ed8; }
     .btn-secondary {
       width: 100%;
       background: #e2e8f0;
@@ -356,12 +404,13 @@
       align-items: center;
       margin-bottom: 6px;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .history-id { font-weight: 800; font-size: 0.92rem; color: var(--primary); }
     .history-total { font-weight: 800; font-size: 1rem; color: var(--accent-hover); }
     .history-meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; line-height: 1.4; }
     .history-items { font-size: 0.84rem; background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 8px; margin-bottom: 8px; }
-    .history-actions { display: flex; gap: 8px; }
+    .history-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn-mini {
       padding: 6px 10px;
       border-radius: 6px;
@@ -373,7 +422,8 @@
       color: var(--text);
     }
     .btn-mini.print { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn-mini.del { color: var(--danger); border-color: #fecaca; }
+    .btn-mini.edit { background: var(--edit-blue); color: #fff; border-color: var(--edit-blue); }
+    .btn-mini.del { color: var(--danger); border-color: #fecaca; margin-left: auto; }
 
     /* Photo Upload Controls in Editor */
     .photo-upload-row {
@@ -472,6 +522,18 @@
     .pill.selected { border-color: var(--accent); background: #fffbeb; font-weight: 700; }
     .pill-price { display: block; font-size: 0.8rem; color: var(--accent-hover); margin-top: 2px; }
 
+    .modal-sub-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .modal-sub-box.open { display: flex; }
+
     /* Views */
     .view-section { display: none; }
     .view-section.active { display: block; }
@@ -535,9 +597,14 @@
 
   <div class="panel" id="cart-panel">
     <h2>
-      <span>Current Order <span class="txn-badge" id="next-txn-badge">TXN-0001</span></span>
-      <button onclick="clearCart()" style="background:none;border:none;color:var(--danger);font-size:0.8rem;cursor:pointer;">Clear</button>
+      <span><span id="order-panel-title">Current Order</span> <span class="txn-badge" id="next-txn-badge">TXN-0001</span></span>
+      <button onclick="clearCart()" id="clear-order-btn" style="background:none;border:none;color:var(--danger);font-size:0.8rem;cursor:pointer;">Clear</button>
     </h2>
+
+    <div class="edit-banner" id="edit-mode-banner">
+      <span>✏️ Editing saved order <strong id="edit-banner-id">TXN-0001</strong></span>
+      <button type="button" onclick="cancelEditOrder()" style="background:#fff;border:1px solid #93c5fd;color:#1e40af;padding:4px 8px;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;">Cancel Edit</button>
+    </div>
 
     <div class="order-meta-grid">
       <div class="field-wrap">
@@ -580,14 +647,46 @@
         </div>
       </div>
 
+      <!-- PREPAID TOGGLE -->
+      <div class="field-wrap">
+        <label>Prepaid?</label>
+        <div class="toggle-group">
+          <button type="button" class="toggle-btn active" id="btn-prepaid-no" onclick="setIsPrepaid('No')">No</button>
+          <button type="button" class="toggle-btn prepaid-yes" id="btn-prepaid-yes" onclick="setIsPrepaid('Yes')">Yes</button>
+        </div>
+      </div>
+
       <div class="field-wrap full" id="special-instructions-wrap" style="display:none;">
         <label>Order Special Instructions</label>
         <textarea id="order-special-instructions" rows="2" placeholder="e.g., Extra serving spoons, call upon arrival, nut allergy..."></textarea>
       </div>
 
+      <!-- CONDITIONAL PREPAID DETAILS -->
+      <div class="sub-box" id="prepaid-box">
+        <div class="sub-box-title">Prepayment Details</div>
+        <div class="prepaid-row">
+          <div class="field-wrap">
+            <label>Amount ($)</label>
+            <input type="number" id="prepaid-amount" min="0" step="0.01" placeholder="0.00" oninput="renderCart()" />
+          </div>
+          <div class="field-wrap">
+            <label>Payment Type</label>
+            <select id="prepaid-type" onchange="renderCart()">
+              <option value="Zelle">Zelle</option>
+              <option value="Venmo">Venmo</option>
+              <option value="Cash">Cash</option>
+              <option value="Card">Card</option>
+              <option value="Cash App">Cash App</option>
+              <option value="Check">Check</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
       <!-- CONDITIONAL DELIVERY ADDRESS & GATE CODE -->
-      <div class="delivery-box" id="delivery-address-box">
-        <div class="delivery-box-title">Delivery Address</div>
+      <div class="sub-box" id="delivery-address-box">
+        <div class="sub-box-title">Delivery Address</div>
 
         <div class="field-wrap">
           <label>Street Address</label>
@@ -643,13 +742,21 @@
         <span>Delivery / Fee ($)</span>
         <input type="number" id="delivery-fee" value="0" min="0" step="1" style="width:75px; padding:4px 6px; text-align:right;" onchange="renderCart()" />
       </div>
+      <div class="total-row" id="order-total-row" style="display:none; font-weight:700;">
+        <span>Order Total</span>
+        <span id="gross-total">$0.00</span>
+      </div>
+      <div class="total-row prepaid-line" id="prepaid-summary-row" style="display:none;">
+        <span id="prepaid-summary-label">Less Prepaid</span>
+        <span id="prepaid-summary-val">-$0.00</span>
+      </div>
       <div class="total-row grand">
-        <span>Total</span>
+        <span id="grand-total-label">Total Due</span>
         <span id="grand-total">$0.00</span>
       </div>
     </div>
 
-    <button class="btn-primary" onclick="completeAndPrintOrder()">Save Order &amp; Print Receipt</button>
+    <button class="btn-primary" id="submit-order-btn" onclick="completeAndPrintOrder()">Save Order &amp; Print Receipt</button>
   </div>
 </div>
 
@@ -662,12 +769,13 @@
     </h2>
 
     <div style="display:grid; grid-template-columns: 1fr auto; gap:8px; margin-bottom:12px;">
-      <input type="search" id="txn-search" placeholder="Search by TXN #, customer name, address, notes, or dish..." oninput="renderHistory()" />
+      <input type="search" id="txn-search" placeholder="Search by TXN #, customer name, address, payment, or dish..." oninput="renderHistory()" />
       <select id="txn-filter" style="width:auto;" onchange="renderHistory()">
         <option value="ALL">All Types</option>
         <option value="Pickup">Pickup</option>
         <option value="Delivery">Delivery</option>
         <option value="Uber">Uber Only</option>
+        <option value="Prepaid">Prepaid Only</option>
       </select>
     </div>
 
@@ -784,8 +892,21 @@
       <input type="number" id="modal-qty" value="1" min="1" max="50" />
     </div>
     <div class="form-group">
-      <label>Special Requests / Notes</label>
-      <textarea id="modal-note" rows="2" placeholder="e.g., Extra spicy, no peanuts, sauce on side..."></textarea>
+      <label>Special Requests?</label>
+      <div class="toggle-group">
+        <button type="button" class="toggle-btn active" id="btn-modal-req-no" onclick="setModalHasRequest('No')">No</button>
+        <button type="button" class="toggle-btn" id="btn-modal-req-yes" onclick="setModalHasRequest('Yes')">Yes</button>
+      </div>
+    </div>
+    <div class="modal-sub-box" id="modal-req-box">
+      <div class="field-wrap">
+        <label>Special Request Instructions</label>
+        <textarea id="modal-note" rows="2" placeholder="e.g., Extra spicy, no peanuts, sauce on side..."></textarea>
+      </div>
+      <div class="field-wrap">
+        <label>Additional Charge ($)</label>
+        <input type="number" id="modal-extra-charge" min="0" step="0.50" placeholder="0.00" />
+      </div>
     </div>
     <button class="btn-primary" onclick="confirmAddItem()">Add to Order</button>
     <button class="btn-secondary" onclick="closeModal('item-modal')">Cancel</button>
@@ -809,8 +930,21 @@
       <input type="number" id="custom-qty" value="1" min="1" />
     </div>
     <div class="form-group">
-      <label>Special Requests</label>
-      <input type="text" id="custom-note" placeholder="Optional note" />
+      <label>Special Requests?</label>
+      <div class="toggle-group">
+        <button type="button" class="toggle-btn active" id="btn-custom-req-no" onclick="setCustomHasRequest('No')">No</button>
+        <button type="button" class="toggle-btn" id="btn-custom-req-yes" onclick="setCustomHasRequest('Yes')">Yes</button>
+      </div>
+    </div>
+    <div class="modal-sub-box" id="custom-req-box">
+      <div class="field-wrap">
+        <label>Special Request Instructions</label>
+        <textarea id="custom-note" rows="2" placeholder="e.g., Extra sauce, special prep..."></textarea>
+      </div>
+      <div class="field-wrap">
+        <label>Additional Charge ($)</label>
+        <input type="number" id="custom-extra-charge" min="0" step="0.50" placeholder="0.00" />
+      </div>
     </div>
     <button class="btn-primary" onclick="confirmCustomItem()">Add Custom Item</button>
     <button class="btn-secondary" onclick="closeModal('custom-modal')">Cancel</button>
@@ -921,14 +1055,45 @@
   let isUber = "No";
   let hasGateCode = "No";
   let hasSpecialInstructions = "No";
+  let isPrepaid = "No";
+  let modalHasRequest = "No";
+  let customHasRequest = "No";
   let salesTimeframe = "day";
+  let editingTxnId = null;
 
   function formatTxnId(num) {
     return "TXN-" + String(num).padStart(4, "0");
   }
 
   function updateTxnBadge() {
-    document.getElementById("next-txn-badge").textContent = formatTxnId(txnCounter);
+    const badge = document.getElementById("next-txn-badge");
+    const panel = document.getElementById("cart-panel");
+    const titleEl = document.getElementById("order-panel-title");
+    const banner = document.getElementById("edit-mode-banner");
+    const submitBtn = document.getElementById("submit-order-btn");
+    const clearBtn = document.getElementById("clear-order-btn");
+
+    if (editingTxnId) {
+      badge.textContent = editingTxnId;
+      badge.classList.add("editing");
+      panel.classList.add("editing-mode");
+      titleEl.textContent = "Editing Order";
+      document.getElementById("edit-banner-id").textContent = editingTxnId;
+      banner.classList.add("open");
+      submitBtn.textContent = `Update ${editingTxnId} & Print Receipt`;
+      submitBtn.classList.add("editing");
+      clearBtn.textContent = "Cancel Edit";
+    } else {
+      badge.textContent = formatTxnId(txnCounter);
+      badge.classList.remove("editing");
+      panel.classList.remove("editing-mode");
+      titleEl.textContent = "Current Order";
+      banner.classList.remove("open");
+      submitBtn.textContent = "Save Order & Print Receipt";
+      submitBtn.classList.remove("editing");
+      clearBtn.textContent = "Clear";
+    }
+
     document.getElementById("history-count").textContent = transactions.length;
   }
 
@@ -981,6 +1146,40 @@
     }
   }
 
+  function setIsPrepaid(val) {
+    isPrepaid = val;
+    document.getElementById("btn-prepaid-no").classList.toggle("active", val === "No");
+    document.getElementById("btn-prepaid-yes").classList.toggle("active", val === "Yes");
+    document.getElementById("prepaid-box").classList.toggle("open", val === "Yes");
+    if (val === "No") {
+      document.getElementById("prepaid-amount").value = "";
+      document.getElementById("prepaid-type").value = "Zelle";
+    }
+    renderCart();
+  }
+
+  function setModalHasRequest(val) {
+    modalHasRequest = val;
+    document.getElementById("btn-modal-req-no").classList.toggle("active", val === "No");
+    document.getElementById("btn-modal-req-yes").classList.toggle("active", val === "Yes");
+    document.getElementById("modal-req-box").classList.toggle("open", val === "Yes");
+    if (val === "No") {
+      document.getElementById("modal-note").value = "";
+      document.getElementById("modal-extra-charge").value = "";
+    }
+  }
+
+  function setCustomHasRequest(val) {
+    customHasRequest = val;
+    document.getElementById("btn-custom-req-no").classList.toggle("active", val === "No");
+    document.getElementById("btn-custom-req-yes").classList.toggle("active", val === "Yes");
+    document.getElementById("custom-req-box").classList.toggle("open", val === "Yes");
+    if (val === "No") {
+      document.getElementById("custom-note").value = "";
+      document.getElementById("custom-extra-charge").value = "";
+    }
+  }
+
   function switchTab(tab) {
     document.getElementById("tab-pos").classList.toggle("active", tab === "pos");
     document.getElementById("tab-history").classList.toggle("active", tab === "history");
@@ -1028,7 +1227,7 @@
     document.getElementById("modal-item-name").textContent = activeItem.name;
     document.getElementById("modal-variant-label").textContent = `Select ${activeItem.type}`;
     document.getElementById("modal-qty").value = 1;
-    document.getElementById("modal-note").value = "";
+    setModalHasRequest("No");
     renderVariantPills();
     document.getElementById("item-modal").classList.add("open");
   }
@@ -1048,13 +1247,19 @@
   function confirmAddItem() {
     const variant = activeItem.variants[selectedVariantIdx];
     const qty = Math.max(1, parseInt(document.getElementById("modal-qty").value) || 1);
-    const note = document.getElementById("modal-note").value.trim();
+    const note = modalHasRequest === "Yes" ? document.getElementById("modal-note").value.trim() : "";
+    const extraCharge = modalHasRequest === "Yes"
+      ? Math.max(0, parseFloat(document.getElementById("modal-extra-charge").value) || 0)
+      : 0;
+
     cart.push({
       name: activeItem.name,
       variant: variant.label,
       price: Number(variant.price),
       qty,
-      note
+      hasRequest: modalHasRequest,
+      note,
+      extraCharge
     });
     closeModal("item-modal");
     renderCart();
@@ -1064,7 +1269,7 @@
     document.getElementById("custom-name").value = "";
     document.getElementById("custom-price").value = "";
     document.getElementById("custom-qty").value = 1;
-    document.getElementById("custom-note").value = "";
+    setCustomHasRequest("No");
     document.getElementById("custom-modal").classList.add("open");
   }
 
@@ -1072,10 +1277,33 @@
     const name = document.getElementById("custom-name").value.trim();
     const price = parseFloat(document.getElementById("custom-price").value);
     const qty = Math.max(1, parseInt(document.getElementById("custom-qty").value) || 1);
-    const note = document.getElementById("custom-note").value.trim();
+    const note = customHasRequest === "Yes" ? document.getElementById("custom-note").value.trim() : "";
+    const extraCharge = customHasRequest === "Yes"
+      ? Math.max(0, parseFloat(document.getElementById("custom-extra-charge").value) || 0)
+      : 0;
+
     if (!name || isNaN(price)) return alert("Please enter a valid dish name and price.");
-    cart.push({ name, variant: "Custom", price, qty, note });
+    cart.push({
+      name,
+      variant: "Custom",
+      price,
+      qty,
+      hasRequest: customHasRequest,
+      note,
+      extraCharge
+    });
     closeModal("custom-modal");
+    renderCart();
+  }
+
+  function changeCartQty(idx, delta) {
+    if (!cart[idx]) return;
+    const nextQty = cart[idx].qty + delta;
+    if (nextQty <= 0) {
+      cart.splice(idx, 1);
+    } else {
+      cart[idx].qty = nextQty;
+    }
     renderCart();
   }
 
@@ -1085,6 +1313,7 @@
   }
 
   function resetOrderForm() {
+    editingTxnId = null;
     cart = [];
     document.getElementById("cust-name").value = "";
     document.getElementById("cust-phone").value = "";
@@ -1095,27 +1324,126 @@
     document.getElementById("del-state").value = "AZ";
     document.getElementById("del-zip").value = "";
     document.getElementById("del-gate-code").value = "";
+    document.getElementById("tax-rate").value = "0";
     document.getElementById("delivery-fee").value = "0";
     setHasSpecialInstructions("No");
+    setIsPrepaid("No");
     setHasGateCode("No");
     setOrderType("Pickup");
     setUber("No");
+    updateTxnBadge();
     renderCart();
   }
 
+  function cancelEditOrder() {
+    if (!editingTxnId) return;
+    if (confirm(`Discard changes to ${editingTxnId}?`)) {
+      resetOrderForm();
+      switchTab("history");
+    }
+  }
+
   function clearCart() {
+    if (editingTxnId) {
+      cancelEditOrder();
+      return;
+    }
     if (cart.length && confirm("Clear current order?")) {
       resetOrderForm();
     }
   }
 
+  function editSavedOrder(txnId) {
+    const txn = transactions.find(t => t.id === txnId);
+    if (!txn) return;
+
+    if (cart.length > 0 && !editingTxnId) {
+      if (!confirm("You have items in your current order. Replace them to edit " + txnId + "?")) {
+        return;
+      }
+    }
+
+    editingTxnId = txn.id;
+
+    // Order type & Uber
+    setOrderType(txn.orderType === "Delivery" ? "Delivery" : "Pickup");
+    setUber(txn.isUber === "Yes" ? "Yes" : "No");
+
+    // Customer details
+    document.getElementById("cust-name").value = txn.custName === "Walk-in / Guest" ? "" : (txn.custName || "");
+    document.getElementById("cust-phone").value = txn.custPhone || "";
+    document.getElementById("cust-time").value = txn.custTime || "";
+
+    // Special instructions
+    if (txn.hasSpecialInstructions === "Yes" || txn.specialInstructions) {
+      setHasSpecialInstructions("Yes");
+      document.getElementById("order-special-instructions").value = txn.specialInstructions || "";
+    } else {
+      setHasSpecialInstructions("No");
+    }
+
+    // Prepaid
+    if (txn.isPrepaid === "Yes" || (Number(txn.prepaidAmount) || 0) > 0) {
+      setIsPrepaid("Yes");
+      document.getElementById("prepaid-amount").value = txn.prepaidAmount || "";
+      document.getElementById("prepaid-type").value = txn.prepaidType || "Zelle";
+    } else {
+      setIsPrepaid("No");
+    }
+
+    // Delivery address & gate code
+    if (txn.orderType === "Delivery" && txn.deliveryAddress) {
+      document.getElementById("del-street").value = txn.deliveryAddress.street || "";
+      document.getElementById("del-city").value = txn.deliveryAddress.city || "";
+      document.getElementById("del-state").value = txn.deliveryAddress.state || "AZ";
+      document.getElementById("del-zip").value = txn.deliveryAddress.zip || "";
+      if (txn.deliveryAddress.hasGateCode === "Yes" || txn.deliveryAddress.gateCode) {
+        setHasGateCode("Yes");
+        document.getElementById("del-gate-code").value = txn.deliveryAddress.gateCode || "";
+      } else {
+        setHasGateCode("No");
+      }
+    } else {
+      document.getElementById("del-street").value = "";
+      document.getElementById("del-city").value = "";
+      document.getElementById("del-state").value = "AZ";
+      document.getElementById("del-zip").value = "";
+      setHasGateCode("No");
+    }
+
+    // Reconstruct tax rate (%) from saved subtotal and tax dollar amount
+    const sub = Number(txn.subtotal) || 0;
+    const taxAmt = Number(txn.tax) || 0;
+    const inferredTaxRate = sub > 0 && taxAmt > 0 ? Number(((taxAmt / sub) * 100).toFixed(2)) : 0;
+    document.getElementById("tax-rate").value = inferredTaxRate;
+    document.getElementById("delivery-fee").value = Number(txn.delivery) || 0;
+
+    // Cart items
+    cart = JSON.parse(JSON.stringify(txn.items || []));
+
+    updateTxnBadge();
+    renderCart();
+    switchTab("pos");
+    document.getElementById("cart-panel").scrollIntoView({ behavior: "smooth" });
+  }
+
+  function getItemLineTotal(item) {
+    const base = (Number(item.price) || 0) * (Number(item.qty) || 1);
+    const extra = Number(item.extraCharge) || 0;
+    return base + extra;
+  }
+
   function calculateTotals() {
-    const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const subtotal = cart.reduce((sum, item) => sum + getItemLineTotal(item), 0);
     const taxRate = parseFloat(document.getElementById("tax-rate").value) || 0;
     const delivery = parseFloat(document.getElementById("delivery-fee").value) || 0;
     const tax = subtotal * (taxRate / 100);
-    const total = subtotal + tax + delivery;
-    return { subtotal, tax, delivery, total };
+    const grossTotal = subtotal + tax + delivery;
+    const prepaidAmount = isPrepaid === "Yes"
+      ? Math.max(0, parseFloat(document.getElementById("prepaid-amount").value) || 0)
+      : 0;
+    const balanceDue = Math.max(0, grossTotal - prepaidAmount);
+    return { subtotal, tax, delivery, grossTotal, prepaidAmount, balanceDue };
   }
 
   function renderCart() {
@@ -1125,16 +1453,24 @@
     } else {
       list.innerHTML = "";
       cart.forEach((item, idx) => {
+        const extra = Number(item.extraCharge) || 0;
+        const lineTotal = getItemLineTotal(item);
         const row = document.createElement("div");
         row.className = "cart-item";
         row.innerHTML = `
           <div class="cart-item-info">
             <div class="cart-item-title">${item.qty}x ${item.name}</div>
-            <div class="cart-item-meta">${item.variant} @ $${item.price.toFixed(2)}</div>
-            ${item.note ? `<div class="cart-item-note">Note: ${item.note}</div>` : ""}
+            <div class="cart-item-meta">${item.variant} @ $${Number(item.price).toFixed(2)}</div>
+            ${item.note ? `<div class="cart-item-note">Request: ${item.note}</div>` : ""}
+            ${extra > 0 ? `<div class="cart-item-extra">+ Special Request Charge: $${extra.toFixed(2)}</div>` : ""}
           </div>
           <div class="cart-item-right">
-            <div class="cart-item-price">$${(item.price * item.qty).toFixed(2)}</div>
+            <div class="cart-item-price">$${lineTotal.toFixed(2)}</div>
+            <div class="qty-controls">
+              <button type="button" class="qty-step-btn" onclick="changeCartQty(${idx}, -1)">−</button>
+              <span style="font-size:0.82rem; font-weight:700; min-width:16px; text-align:center;">${item.qty}</span>
+              <button type="button" class="qty-step-btn" onclick="changeCartQty(${idx}, 1)">+</button>
+            </div>
             <button class="remove-btn" onclick="removeCartItem(${idx})">Remove</button>
           </div>
         `;
@@ -1142,10 +1478,20 @@
       });
     }
 
-    const { subtotal, total } = calculateTotals();
+    const { subtotal, grossTotal, prepaidAmount, balanceDue } = calculateTotals();
     document.getElementById("subtotal").textContent = `$${subtotal.toFixed(2)}`;
-    document.getElementById("grand-total").textContent = `$${total.toFixed(2)}`;
-    document.getElementById("mobile-total").textContent = `$${total.toFixed(2)}`;
+
+    const showPrepaid = isPrepaid === "Yes" && prepaidAmount > 0;
+    document.getElementById("order-total-row").style.display = showPrepaid ? "flex" : "none";
+    document.getElementById("gross-total").textContent = `$${grossTotal.toFixed(2)}`;
+    document.getElementById("prepaid-summary-row").style.display = showPrepaid ? "flex" : "none";
+    const payType = document.getElementById("prepaid-type").value;
+    document.getElementById("prepaid-summary-label").textContent = `Prepaid (${payType})`;
+    document.getElementById("prepaid-summary-val").textContent = `-$${prepaidAmount.toFixed(2)}`;
+
+    document.getElementById("grand-total-label").textContent = showPrepaid ? "Balance Due" : "Total Due";
+    document.getElementById("grand-total").textContent = `$${balanceDue.toFixed(2)}`;
+    document.getElementById("mobile-total").textContent = `$${balanceDue.toFixed(2)}`;
     document.getElementById("mobile-count").textContent = cart.reduce((s, i) => s + i.qty, 0);
   }
 
@@ -1162,15 +1508,20 @@
   }
 
   function buildReceiptHtml(txn) {
-    let itemsHtml = txn.items.map(item => `
-      <div style="margin-bottom:4px;">
-        <div class="r-row">
-          <span>${item.qty}x ${item.name} (${item.variant})</span>
-          <span>$${(item.price * item.qty).toFixed(2)}</span>
+    let itemsHtml = txn.items.map(item => {
+      const baseTotal = (Number(item.price) || 0) * (Number(item.qty) || 1);
+      const extra = Number(item.extraCharge) || 0;
+      return `
+        <div style="margin-bottom:4px;">
+          <div class="r-row">
+            <span>${item.qty}x ${item.name} (${item.variant})</span>
+            <span>$${baseTotal.toFixed(2)}</span>
+          </div>
+          ${item.note ? `<div style="font-size:11px; padding-left:10px;">* ${item.note}</div>` : ""}
+          ${extra > 0 ? `<div class="r-row" style="font-size:11px; padding-left:10px;"><span>+ Special Request Fee</span><span>$${extra.toFixed(2)}</span></div>` : ""}
         </div>
-        ${item.note ? `<div style="font-size:11px; padding-left:10px;">* ${item.note}</div>` : ""}
-      </div>
-    `).join("");
+      `;
+    }).join("");
 
     let addressHtml = "";
     if (txn.orderType === "Delivery" && txn.deliveryAddress) {
@@ -1193,6 +1544,18 @@
       `;
     }
 
+    const gross = Number(txn.grossTotal != null ? txn.grossTotal : txn.total) || 0;
+    const prepaidAmt = txn.isPrepaid === "Yes" ? (Number(txn.prepaidAmount) || 0) : 0;
+    const due = txn.balanceDue != null ? Number(txn.balanceDue) : Math.max(0, gross - prepaidAmt);
+
+    let prepaidReceiptHtml = "";
+    if (prepaidAmt > 0) {
+      prepaidReceiptHtml = `
+        <div class="r-row"><span>Order Total:</span><span>$${gross.toFixed(2)}</span></div>
+        <div class="r-row"><span>Prepaid (${txn.prepaidType || "Paid"}):</span><span>-$${prepaidAmt.toFixed(2)}</span></div>
+      `;
+    }
+
     return `
       <div class="r-center r-bold" style="font-size:15px;">${settings.name}</div>
       <div class="r-center" style="font-size:11px;">${settings.sub}</div>
@@ -1202,7 +1565,7 @@
         <span>UBER: ${txn.isUber.toUpperCase()}</span>
       </div>
       <div class="r-divider"></div>
-      <div class="r-bold">Transaction #: ${txn.id}</div>
+      <div class="r-bold">Transaction #: ${txn.id}${txn.editedAt ? " (UPDATED)" : ""}</div>
       <div>Date: ${txn.date}</div>
       <div>Customer: ${txn.custName}</div>
       ${txn.custPhone ? `<div>Phone: ${txn.custPhone}</div>` : ""}
@@ -1215,7 +1578,8 @@
       <div class="r-row"><span>Subtotal:</span><span>$${txn.subtotal.toFixed(2)}</span></div>
       ${txn.tax > 0 ? `<div class="r-row"><span>Tax:</span><span>$${txn.tax.toFixed(2)}</span></div>` : ""}
       ${txn.delivery > 0 ? `<div class="r-row"><span>Delivery/Fee:</span><span>$${txn.delivery.toFixed(2)}</span></div>` : ""}
-      <div class="r-row r-bold" style="font-size:15px; margin-top:4px;"><span>TOTAL:</span><span>$${txn.total.toFixed(2)}</span></div>
+      ${prepaidReceiptHtml}
+      <div class="r-row r-bold" style="font-size:15px; margin-top:4px;"><span>${prepaidAmt > 0 ? "BALANCE DUE:" : "TOTAL DUE:"}</span><span>$${due.toFixed(2)}</span></div>
       <div class="r-divider"></div>
       <div class="r-center" style="font-size:11px; margin-top:6px;">Salamat! Thank you for supporting our kitchen!</div>
     `;
@@ -1237,11 +1601,17 @@
       ? document.getElementById("order-special-instructions").value.trim()
       : "";
 
-    const { subtotal, tax, delivery, total } = calculateTotals();
+    const { subtotal, tax, delivery, grossTotal, prepaidAmount, balanceDue } = calculateTotals();
+    const prepaidType = isPrepaid === "Yes" ? document.getElementById("prepaid-type").value : "";
+
+    const existingIdx = editingTxnId ? transactions.findIndex(t => t.id === editingTxnId) : -1;
+    const existingTxn = existingIdx !== -1 ? transactions[existingIdx] : null;
+
     const txnRecord = {
-      id: formatTxnId(txnCounter),
-      date: new Date().toLocaleString([], { dateStyle: "short", timeStyle: "short" }),
-      timestamp: Date.now(),
+      id: existingTxn ? existingTxn.id : formatTxnId(txnCounter),
+      date: existingTxn ? existingTxn.date : new Date().toLocaleString([], { dateStyle: "short", timeStyle: "short" }),
+      timestamp: existingTxn ? existingTxn.timestamp : Date.now(),
+      editedAt: existingTxn ? new Date().toLocaleString([], { dateStyle: "short", timeStyle: "short" }) : null,
       orderType,
       isUber,
       custName: document.getElementById("cust-name").value.trim() || "Walk-in / Guest",
@@ -1249,26 +1619,39 @@
       custTime: document.getElementById("cust-time").value.trim(),
       hasSpecialInstructions,
       specialInstructions,
+      isPrepaid,
+      prepaidAmount,
+      prepaidType,
       deliveryAddress,
       items: JSON.parse(JSON.stringify(cart)),
       subtotal,
       tax,
       delivery,
-      total
+      grossTotal,
+      balanceDue,
+      total: grossTotal
     };
 
-    transactions.unshift(txnRecord);
-    txnCounter += 1;
+    if (existingIdx !== -1) {
+      transactions[existingIdx] = txnRecord;
+    } else {
+      transactions.unshift(txnRecord);
+      txnCounter += 1;
+      localStorage.setItem("pos_txn_counter", String(txnCounter));
+    }
 
     localStorage.setItem("pos_transactions", JSON.stringify(transactions));
-    localStorage.setItem("pos_txn_counter", String(txnCounter));
 
-    updateTxnBadge();
-    document.getElementById("receipt-modal-title").textContent = `Saved: ${txnRecord.id}`;
+    document.getElementById("receipt-modal-title").textContent = existingTxn
+      ? `Updated: ${txnRecord.id}`
+      : `Saved: ${txnRecord.id}`;
     document.getElementById("receipt-preview").innerHTML = buildReceiptHtml(txnRecord);
     document.getElementById("receipt-modal").classList.add("open");
 
     resetOrderForm();
+    renderHistory();
+    populatePeriodDropdown();
+    renderSales();
   }
 
   function viewSavedReceipt(txnId) {
@@ -1281,6 +1664,9 @@
 
   function deleteTransaction(txnId) {
     if (!confirm(`Delete ${txnId} from history?`)) return;
+    if (editingTxnId === txnId) {
+      resetOrderForm();
+    }
     transactions = transactions.filter(t => t.id !== txnId);
     localStorage.setItem("pos_transactions", JSON.stringify(transactions));
     updateTxnBadge();
@@ -1298,11 +1684,13 @@
       if (filter === "Pickup" && t.orderType !== "Pickup") return false;
       if (filter === "Delivery" && t.orderType !== "Delivery") return false;
       if (filter === "Uber" && t.isUber !== "Yes") return false;
+      if (filter === "Prepaid" && t.isPrepaid !== "Yes") return false;
 
       if (!query) return true;
       const itemsText = t.items.map(i => `${i.name} ${i.variant} ${i.note || ""}`).join(" ").toLowerCase();
       const addrText = t.deliveryAddress ? formatAddressLines(t.deliveryAddress).join(" ").toLowerCase() : "";
       const specText = (t.specialInstructions || "").toLowerCase();
+      const prepText = t.isPrepaid === "Yes" ? `prepaid ${t.prepaidType || ""}`.toLowerCase() : "";
       return (
         t.id.toLowerCase().includes(query) ||
         t.custName.toLowerCase().includes(query) ||
@@ -1311,11 +1699,12 @@
         t.date.toLowerCase().includes(query) ||
         itemsText.includes(query) ||
         addrText.includes(query) ||
-        specText.includes(query)
+        specText.includes(query) ||
+        prepText.includes(query)
       );
     });
 
-    const sumTotal = filtered.reduce((sum, t) => sum + t.total, 0);
+    const sumTotal = filtered.reduce((sum, t) => sum + (Number(t.grossTotal != null ? t.grossTotal : t.total) || 0), 0);
     document.getElementById("history-summary").textContent = `${filtered.length} shown • $${sumTotal.toFixed(2)}`;
 
     if (filtered.length === 0) {
@@ -1327,8 +1716,15 @@
     filtered.forEach(t => {
       const card = document.createElement("div");
       card.className = "history-card";
-      const itemsSummary = t.items.map(i => `<div>${i.qty}x ${i.name} (${i.variant}) — $${(i.price * i.qty).toFixed(2)}</div>`).join("");
+      const itemsSummary = t.items.map(i => {
+        const lineTotal = getItemLineTotal(i);
+        const extraTag = (Number(i.extraCharge) || 0) > 0 ? ` (+$${Number(i.extraCharge).toFixed(2)} req)` : "";
+        return `<div>${i.qty}x ${i.name} (${i.variant})${extraTag} — $${lineTotal.toFixed(2)}${i.note ? ` <em style="color:var(--accent-hover);">[${i.note}]</em>` : ""}</div>`;
+      }).join("");
       const addrLines = t.orderType === "Delivery" && t.deliveryAddress ? formatAddressLines(t.deliveryAddress) : [];
+      const gross = Number(t.grossTotal != null ? t.grossTotal : t.total) || 0;
+      const prepaidAmt = t.isPrepaid === "Yes" ? (Number(t.prepaidAmount) || 0) : 0;
+      const due = t.balanceDue != null ? Number(t.balanceDue) : Math.max(0, gross - prepaidAmt);
 
       card.innerHTML = `
         <div class="history-top">
@@ -1336,17 +1732,22 @@
             <span class="history-id">${t.id}</span>
             <span style="font-size:0.75rem; background:#e2e8f0; padding:2px 6px; border-radius:4px; margin-left:6px; font-weight:600;">${t.orderType}</span>
             ${t.isUber === "Yes" ? `<span style="font-size:0.75rem; background:#000; color:#fff; padding:2px 6px; border-radius:4px; margin-left:4px; font-weight:600;">Uber</span>` : ""}
+            ${prepaidAmt > 0 ? `<span style="font-size:0.75rem; background:#dcfce7; color:#166534; padding:2px 6px; border-radius:4px; margin-left:4px; font-weight:700;">Prepaid $${prepaidAmt.toFixed(2)} (${t.prepaidType})</span>` : ""}
           </div>
-          <div class="history-total">$${t.total.toFixed(2)}</div>
+          <div class="history-total">
+            ${prepaidAmt > 0 ? `<span style="font-size:0.78rem; color:var(--muted); font-weight:600; margin-right:6px;">Total $${gross.toFixed(2)}</span>Due $${due.toFixed(2)}` : `$${gross.toFixed(2)}`}
+          </div>
         </div>
         <div class="history-meta">
           <strong>${t.custName}</strong> ${t.custPhone ? `• ${t.custPhone}` : ""}<br/>
           Placed: ${t.date} ${t.custTime ? `• ${t.orderType} Time: <strong>${t.custTime}</strong>` : ""}
+          ${t.editedAt ? `<br/><span style="color:var(--edit-blue); font-weight:600;">Updated: ${t.editedAt}</span>` : ""}
           ${addrLines.length ? `<br/>📍 ${addrLines.join(" • ")}` : ""}
           ${t.specialInstructions ? `<br/>📝 <strong>Instructions:</strong> ${t.specialInstructions}` : ""}
         </div>
         <div class="history-items">${itemsSummary}</div>
         <div class="history-actions">
+          <button type="button" class="btn-mini edit" onclick="editSavedOrder('${t.id}')">✏️ Edit</button>
           <button type="button" class="btn-mini print" onclick="viewSavedReceipt('${t.id}')">🧾 View / Reprint</button>
           <button type="button" class="btn-mini del" onclick="deleteTransaction('${t.id}')">Delete</button>
         </div>
@@ -1473,7 +1874,7 @@
         });
       }
       const stat = periodStats.get(b.key);
-      stat.revenue += Number(t.total) || 0;
+      stat.revenue += Number(t.grossTotal != null ? t.grossTotal : t.total) || 0;
       stat.orders += 1;
       stat.itemsCount += t.items.reduce((s, i) => s + (Number(i.qty) || 0), 0);
       if (t.orderType === "Delivery") stat.delivery += 1; else stat.pickup += 1;
@@ -1494,13 +1895,13 @@
     const dishMap = new Map();
 
     scopedTxns.forEach(t => {
-      totalRev += Number(t.total) || 0;
+      totalRev += Number(t.grossTotal != null ? t.grossTotal : t.total) || 0;
       if (t.orderType === "Delivery") deliveryCount += 1; else pickupCount += 1;
       if (t.isUber === "Yes") uberCount += 1;
 
       t.items.forEach(item => {
         const qty = Number(item.qty) || 0;
-        const lineRev = (Number(item.price) || 0) * qty;
+        const lineRev = getItemLineTotal(item);
         totalItems += qty;
 
         const dishKey = item.name.trim();
@@ -1618,7 +2019,7 @@
 
   function exportBackup() {
     const payload = {
-      version: 4,
+      version: 7,
       exportedAt: new Date().toISOString(),
       settings,
       menu,
