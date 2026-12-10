@@ -115,6 +115,36 @@
     .field-wrap { display: flex; flex-direction: column; gap: 3px; }
     .field-wrap.full { grid-column: 1 / -1; }
     .field-wrap label { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+
+    .delivery-box {
+      grid-column: 1 / -1;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .delivery-box.open { display: flex; }
+    .delivery-box-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary);
+    }
+    .addr-city-row {
+      display: grid;
+      grid-template-columns: 1.4fr 0.65fr 1fr;
+      gap: 6px;
+    }
+    .gate-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      align-items: end;
+    }
     
     input, select, textarea {
       width: 100%;
@@ -540,6 +570,60 @@
         <label id="time-label">Pickup Time</label>
         <input type="text" id="cust-time" placeholder="e.g., 4:30 PM" />
       </div>
+
+      <!-- CONDITIONAL ORDER-LEVEL SPECIAL INSTRUCTIONS -->
+      <div class="field-wrap">
+        <label>Special Instructions?</label>
+        <div class="toggle-group">
+          <button type="button" class="toggle-btn active" id="btn-spec-no" onclick="setHasSpecialInstructions('No')">No</button>
+          <button type="button" class="toggle-btn" id="btn-spec-yes" onclick="setHasSpecialInstructions('Yes')">Yes</button>
+        </div>
+      </div>
+
+      <div class="field-wrap full" id="special-instructions-wrap" style="display:none;">
+        <label>Order Special Instructions</label>
+        <textarea id="order-special-instructions" rows="2" placeholder="e.g., Extra serving spoons, call upon arrival, nut allergy..."></textarea>
+      </div>
+
+      <!-- CONDITIONAL DELIVERY ADDRESS & GATE CODE -->
+      <div class="delivery-box" id="delivery-address-box">
+        <div class="delivery-box-title">Delivery Address</div>
+
+        <div class="field-wrap">
+          <label>Street Address</label>
+          <input type="text" id="del-street" placeholder="1234 N Main St, Apt 5" />
+        </div>
+
+        <div class="addr-city-row">
+          <div class="field-wrap">
+            <label>City</label>
+            <input type="text" id="del-city" placeholder="Phoenix" />
+          </div>
+          <div class="field-wrap">
+            <label>State</label>
+            <input type="text" id="del-state" value="AZ" maxlength="2" style="text-transform:uppercase; text-align:center; font-weight:600;" />
+          </div>
+          <div class="field-wrap">
+            <label>ZIP Code</label>
+            <input type="text" id="del-zip" inputmode="numeric" maxlength="10" placeholder="85001" />
+          </div>
+        </div>
+
+        <div class="gate-row">
+          <div class="field-wrap">
+            <label>Gate Code?</label>
+            <div class="toggle-group">
+              <button type="button" class="toggle-btn active" id="btn-gate-no" onclick="setHasGateCode('No')">No</button>
+              <button type="button" class="toggle-btn" id="btn-gate-yes" onclick="setHasGateCode('Yes')">Yes</button>
+            </div>
+          </div>
+
+          <div class="field-wrap" id="gate-code-input-wrap" style="display:none;">
+            <label>Gate Code #</label>
+            <input type="text" id="del-gate-code" placeholder="e.g., #1234" />
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="cart-list" id="cart-list">
@@ -578,7 +662,7 @@
     </h2>
 
     <div style="display:grid; grid-template-columns: 1fr auto; gap:8px; margin-bottom:12px;">
-      <input type="search" id="txn-search" placeholder="Search by TXN #, customer name, phone, or dish..." oninput="renderHistory()" />
+      <input type="search" id="txn-search" placeholder="Search by TXN #, customer name, address, notes, or dish..." oninput="renderHistory()" />
       <select id="txn-filter" style="width:auto;" onchange="renderHistory()">
         <option value="ALL">All Types</option>
         <option value="Pickup">Pickup</option>
@@ -835,6 +919,8 @@
   let selectedVariantIdx = 0;
   let orderType = "Pickup";
   let isUber = "No";
+  let hasGateCode = "No";
+  let hasSpecialInstructions = "No";
   let salesTimeframe = "day";
 
   function formatTxnId(num) {
@@ -864,12 +950,35 @@
     document.getElementById("btn-pickup").classList.toggle("active", type === "Pickup");
     document.getElementById("btn-delivery").classList.toggle("active", type === "Delivery");
     document.getElementById("time-label").textContent = type === "Pickup" ? "Pickup Time" : "Delivery Time";
+    document.getElementById("delivery-address-box").classList.toggle("open", type === "Delivery");
   }
 
   function setUber(val) {
     isUber = val;
     document.getElementById("btn-uber-no").classList.toggle("active", val === "No");
     document.getElementById("btn-uber-yes").classList.toggle("active", val === "Yes");
+  }
+
+  function setHasGateCode(val) {
+    hasGateCode = val;
+    document.getElementById("btn-gate-no").classList.toggle("active", val === "No");
+    document.getElementById("btn-gate-yes").classList.toggle("active", val === "Yes");
+    const gateWrap = document.getElementById("gate-code-input-wrap");
+    gateWrap.style.display = val === "Yes" ? "flex" : "none";
+    if (val === "No") {
+      document.getElementById("del-gate-code").value = "";
+    }
+  }
+
+  function setHasSpecialInstructions(val) {
+    hasSpecialInstructions = val;
+    document.getElementById("btn-spec-no").classList.toggle("active", val === "No");
+    document.getElementById("btn-spec-yes").classList.toggle("active", val === "Yes");
+    const specWrap = document.getElementById("special-instructions-wrap");
+    specWrap.style.display = val === "Yes" ? "flex" : "none";
+    if (val === "No") {
+      document.getElementById("order-special-instructions").value = "";
+    }
   }
 
   function switchTab(tab) {
@@ -980,7 +1089,15 @@
     document.getElementById("cust-name").value = "";
     document.getElementById("cust-phone").value = "";
     document.getElementById("cust-time").value = "";
+    document.getElementById("order-special-instructions").value = "";
+    document.getElementById("del-street").value = "";
+    document.getElementById("del-city").value = "";
+    document.getElementById("del-state").value = "AZ";
+    document.getElementById("del-zip").value = "";
+    document.getElementById("del-gate-code").value = "";
     document.getElementById("delivery-fee").value = "0";
+    setHasSpecialInstructions("No");
+    setHasGateCode("No");
     setOrderType("Pickup");
     setUber("No");
     renderCart();
@@ -1032,6 +1149,18 @@
     document.getElementById("mobile-count").textContent = cart.reduce((s, i) => s + i.qty, 0);
   }
 
+  function formatAddressLines(addr) {
+    if (!addr) return [];
+    const lines = [];
+    if (addr.street) lines.push(addr.street);
+    const cityStateZip = [addr.city, [addr.state, addr.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+    if (cityStateZip) lines.push(cityStateZip);
+    if (addr.hasGateCode === "Yes") {
+      lines.push(`Gate Code: ${addr.gateCode || "Yes (not entered)"}`);
+    }
+    return lines;
+  }
+
   function buildReceiptHtml(txn) {
     let itemsHtml = txn.items.map(item => `
       <div style="margin-bottom:4px;">
@@ -1042,6 +1171,27 @@
         ${item.note ? `<div style="font-size:11px; padding-left:10px;">* ${item.note}</div>` : ""}
       </div>
     `).join("");
+
+    let addressHtml = "";
+    if (txn.orderType === "Delivery" && txn.deliveryAddress) {
+      const addrLines = formatAddressLines(txn.deliveryAddress);
+      if (addrLines.length > 0) {
+        addressHtml = `
+          <div class="r-divider"></div>
+          <div class="r-bold">DELIVERY ADDRESS:</div>
+          ${addrLines.map(l => `<div>${l}</div>`).join("")}
+        `;
+      }
+    }
+
+    let specialInstHtml = "";
+    if (txn.hasSpecialInstructions === "Yes" && txn.specialInstructions) {
+      specialInstHtml = `
+        <div class="r-divider"></div>
+        <div class="r-bold">SPECIAL INSTRUCTIONS:</div>
+        <div>${txn.specialInstructions}</div>
+      `;
+    }
 
     return `
       <div class="r-center r-bold" style="font-size:15px;">${settings.name}</div>
@@ -1057,6 +1207,8 @@
       <div>Customer: ${txn.custName}</div>
       ${txn.custPhone ? `<div>Phone: ${txn.custPhone}</div>` : ""}
       ${txn.custTime ? `<div>${txn.orderType} Time: ${txn.custTime}</div>` : ""}
+      ${addressHtml}
+      ${specialInstHtml}
       <div class="r-divider"></div>
       ${itemsHtml}
       <div class="r-divider"></div>
@@ -1072,6 +1224,19 @@
   function completeAndPrintOrder() {
     if (cart.length === 0) return alert("Add at least one item to the order first.");
 
+    const deliveryAddress = orderType === "Delivery" ? {
+      street: document.getElementById("del-street").value.trim(),
+      city: document.getElementById("del-city").value.trim(),
+      state: (document.getElementById("del-state").value.trim() || "AZ").toUpperCase(),
+      zip: document.getElementById("del-zip").value.trim(),
+      hasGateCode,
+      gateCode: hasGateCode === "Yes" ? document.getElementById("del-gate-code").value.trim() : ""
+    } : null;
+
+    const specialInstructions = hasSpecialInstructions === "Yes"
+      ? document.getElementById("order-special-instructions").value.trim()
+      : "";
+
     const { subtotal, tax, delivery, total } = calculateTotals();
     const txnRecord = {
       id: formatTxnId(txnCounter),
@@ -1082,6 +1247,9 @@
       custName: document.getElementById("cust-name").value.trim() || "Walk-in / Guest",
       custPhone: document.getElementById("cust-phone").value.trim(),
       custTime: document.getElementById("cust-time").value.trim(),
+      hasSpecialInstructions,
+      specialInstructions,
+      deliveryAddress,
       items: JSON.parse(JSON.stringify(cart)),
       subtotal,
       tax,
@@ -1133,13 +1301,17 @@
 
       if (!query) return true;
       const itemsText = t.items.map(i => `${i.name} ${i.variant} ${i.note || ""}`).join(" ").toLowerCase();
+      const addrText = t.deliveryAddress ? formatAddressLines(t.deliveryAddress).join(" ").toLowerCase() : "";
+      const specText = (t.specialInstructions || "").toLowerCase();
       return (
         t.id.toLowerCase().includes(query) ||
         t.custName.toLowerCase().includes(query) ||
         (t.custPhone || "").toLowerCase().includes(query) ||
         (t.custTime || "").toLowerCase().includes(query) ||
         t.date.toLowerCase().includes(query) ||
-        itemsText.includes(query)
+        itemsText.includes(query) ||
+        addrText.includes(query) ||
+        specText.includes(query)
       );
     });
 
@@ -1156,6 +1328,7 @@
       const card = document.createElement("div");
       card.className = "history-card";
       const itemsSummary = t.items.map(i => `<div>${i.qty}x ${i.name} (${i.variant}) — $${(i.price * i.qty).toFixed(2)}</div>`).join("");
+      const addrLines = t.orderType === "Delivery" && t.deliveryAddress ? formatAddressLines(t.deliveryAddress) : [];
 
       card.innerHTML = `
         <div class="history-top">
@@ -1169,6 +1342,8 @@
         <div class="history-meta">
           <strong>${t.custName}</strong> ${t.custPhone ? `• ${t.custPhone}` : ""}<br/>
           Placed: ${t.date} ${t.custTime ? `• ${t.orderType} Time: <strong>${t.custTime}</strong>` : ""}
+          ${addrLines.length ? `<br/>📍 ${addrLines.join(" • ")}` : ""}
+          ${t.specialInstructions ? `<br/>📝 <strong>Instructions:</strong> ${t.specialInstructions}` : ""}
         </div>
         <div class="history-items">${itemsSummary}</div>
         <div class="history-actions">
@@ -1200,7 +1375,7 @@
     if (tf === "week") {
       const startOfWeek = new Date(dateObj);
       startOfWeek.setHours(0, 0, 0, 0);
-      startOfWeek.setDate(dateObj.getDate() - dateObj.getDay()); // Sunday start
+      startOfWeek.setDate(dateObj.getDate() - dateObj.getDay());
       const wy = startOfWeek.getFullYear();
       const wm = String(startOfWeek.getMonth() + 1).padStart(2, "0");
       const wd = String(startOfWeek.getDate()).padStart(2, "0");
@@ -1241,7 +1416,6 @@
     const select = document.getElementById("sales-period-select");
     const currentVal = select.value;
 
-    // Always include current period even if 0 orders so Today/This Week/Month/Year appears
     const nowBucket = getPeriodBucket(new Date(), salesTimeframe);
     const bucketMap = new Map();
     bucketMap.set(nowBucket.key, nowBucket);
@@ -1269,7 +1443,6 @@
   function renderSales() {
     const selectedKey = document.getElementById("sales-period-select").value;
 
-    // Group all transactions by period for period-to-period comparison
     const periodStats = new Map();
     const nowBucket = getPeriodBucket(new Date(), salesTimeframe);
     periodStats.set(nowBucket.key, {
@@ -1307,7 +1480,6 @@
       if (t.isUber === "Yes") stat.uber += 1;
     });
 
-    // Filter transactions for the selected period to compute KPIs & dish breakdown
     const scopedTxns = transactions.filter(t => {
       if (salesTimeframe === "all") return true;
       return getPeriodBucket(getTxnDateObj(t), salesTimeframe).key === selectedKey;
@@ -1350,7 +1522,6 @@
 
     const dishList = Array.from(dishMap.values()).sort((a, b) => b.totalQty - a.totalQty || b.totalRev - a.totalRev);
 
-    // Update KPI Cards
     document.getElementById("kpi-rev").textContent = `$${totalRev.toFixed(2)}`;
     const avgOrder = scopedTxns.length ? totalRev / scopedTxns.length : 0;
     document.getElementById("kpi-avg").textContent = `Avg $${avgOrder.toFixed(2)} / order`;
@@ -1367,7 +1538,6 @@
       document.getElementById("kpi-top-qty").textContent = "No sales in period";
     }
 
-    // Render Dish Trends List
     const dishContainer = document.getElementById("dish-trends-list");
     if (dishList.length === 0) {
       dishContainer.innerHTML = `<div style="text-align:center; color:var(--muted); padding:18px; background:#f8fafc; border-radius:8px; font-size:0.88rem;">No dishes sold during this selected period.</div>`;
@@ -1394,7 +1564,6 @@
       });
     }
 
-    // Render Period-by-Period Comparison List
     const periodTitleMap = {
       day: "Day-by-Day Sales History",
       week: "Week-by-Week Sales History",
@@ -1449,7 +1618,7 @@
 
   function exportBackup() {
     const payload = {
-      version: 2,
+      version: 4,
       exportedAt: new Date().toISOString(),
       settings,
       menu,
