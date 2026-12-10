@@ -102,4 +102,639 @@
       width: 100%;
       padding: 9px 10px;
       border: 1px solid var(--border);
-      border-
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+
+    .cart-list { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; margin-bottom: 12px; }
+    .cart-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .cart-item-info { flex: 1; }
+    .cart-item-title { font-weight: 600; font-size: 0.9rem; }
+    .cart-item-meta { font-size: 0.78rem; color: var(--muted); }
+    .cart-item-note { font-size: 0.78rem; color: var(--accent-hover); font-style: italic; margin-top: 2px; }
+    .cart-item-right { text-align: right; }
+    .cart-item-price { font-weight: 700; font-size: 0.9rem; }
+    .remove-btn { color: var(--danger); background: none; border: none; font-size: 0.75rem; cursor: pointer; margin-top: 4px; text-decoration: underline; }
+
+    .totals { border-top: 1px dashed var(--border); padding-top: 10px; font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; }
+    .total-row { display: flex; justify-content: space-between; align-items: center; }
+    .total-row.grand { font-size: 1.15rem; font-weight: 800; color: var(--primary); border-top: 1px solid var(--border); padding-top: 8px; margin-top: 4px; }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      width: 100%;
+      background: #e2e8f0;
+      color: var(--text);
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    /* Mobile Bottom Bar */
+    .mobile-cart-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 25;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.15);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+    .modal h3 { margin-bottom: 12px; font-size: 1.1rem; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    .option-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pill {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      background: #f8fafc;
+    }
+    .pill.selected { border-color: var(--accent); background: #fffbeb; font-weight: 700; }
+    .pill-price { display: block; font-size: 0.8rem; color: var(--accent-hover); margin-top: 2px; }
+
+    /* Custom Item / Menu Editor */
+    .editor-section { display: none; }
+    .editor-section.active { display: block; }
+    .pos-section.hidden { display: none; }
+
+    /* Thermal Receipt Area (Hidden on screen until preview, formatted for 80mm on print) */
+    #receipt-preview {
+      font-family: "Courier New", Courier, monospace;
+      background: #fff;
+      color: #000;
+      padding: 12px;
+      border: 1px dashed #94a3b8;
+      font-size: 13px;
+      line-height: 1.35;
+      width: 100%;
+      max-width: 300px;
+      margin: 0 auto;
+    }
+    .r-center { text-align: center; }
+    .r-bold { font-weight: bold; }
+    .r-divider { border-top: 1px dashed #000; margin: 6px 0; }
+    .r-row { display: flex; justify-content: space-between; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #receipt-print-zone, #receipt-print-zone * { visibility: visible; }
+      #receipt-print-zone {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 76mm;
+        padding: 2mm;
+        margin: 0;
+        border: none;
+      }
+      @page { margin: 0; size: 80mm auto; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1 id="biz-title">Catering POS</h1>
+  <div class="header-actions">
+    <button class="btn-sm active" id="tab-pos" onclick="switchTab('pos')">Register</button>
+    <button class="btn-sm" id="tab-edit" onclick="switchTab('edit')">Menu &amp; Prices</button>
+  </div>
+</header>
+
+<!-- POS REGISTER VIEW -->
+<div class="container pos-section" id="pos-view">
+  <div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h2 style="font-size:1rem;">Menu Items</h2>
+      <button class="btn-sm" style="background:var(--primary);" onclick="openCustomItemModal()">+ Custom Dish</button>
+    </div>
+    <div class="menu-grid" id="menu-grid"></div>
+  </div>
+
+  <div class="panel" id="cart-panel">
+    <h2>
+      <span>Current Order</span>
+      <button onclick="clearCart()" style="background:none;border:none;color:var(--danger);font-size:0.8rem;cursor:pointer;">Clear</button>
+    </h2>
+
+    <div class="customer-row">
+      <input type="text" id="cust-name" placeholder="Customer Name" />
+      <input type="text" id="cust-phone" placeholder="Phone / Pickup Time" />
+    </div>
+
+    <div class="cart-list" id="cart-list">
+      <div style="text-align:center; color:var(--muted); padding:24px 0; font-size:0.9rem;">Tap a dish to add to order</div>
+    </div>
+
+    <div class="totals">
+      <div class="total-row">
+        <span>Subtotal</span>
+        <span id="subtotal">$0.00</span>
+      </div>
+      <div class="total-row">
+        <span>Tax (%)</span>
+        <input type="number" id="tax-rate" value="0" min="0" max="25" step="0.1" style="width:75px; padding:4px 6px; text-align:right;" onchange="renderCart()" />
+      </div>
+      <div class="total-row">
+        <span>Delivery / Fee ($)</span>
+        <input type="number" id="delivery-fee" value="0" min="0" step="1" style="width:75px; padding:4px 6px; text-align:right;" onchange="renderCart()" />
+      </div>
+      <div class="total-row grand">
+        <span>Total</span>
+        <span id="grand-total">$0.00</span>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="openReceiptModal()">Checkout &amp; Print Receipt</button>
+  </div>
+</div>
+
+<!-- MENU & SETTINGS EDITOR VIEW -->
+<div class="container editor-section" id="edit-view" style="max-width:700px;">
+  <div class="panel" style="margin-bottom:16px;">
+    <h2>Business Receipt Header</h2>
+    <div class="form-group">
+      <label>Business Name</label>
+      <input type="text" id="cfg-name" placeholder="e.g., Remila's Home Kitchen" />
+    </div>
+    <div class="form-group">
+      <label>Phone / Subtitle / Footer Note</label>
+      <input type="text" id="cfg-sub" placeholder="e.g., Peoria, AZ • (623) 555-0199" />
+    </div>
+    <button class="btn-primary" style="margin-top:4px;" onclick="saveSettings()">Save Business Info</button>
+  </div>
+
+  <div class="panel">
+    <h2>Edit Menu Prices &amp; Photos</h2>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">Changes save automatically on this device.</p>
+    <div id="editor-list"></div>
+    <button class="btn-secondary" onclick="resetDefaultMenu()">Reset to Default Menu</button>
+  </div>
+</div>
+
+<!-- MOBILE STICKY BAR -->
+<div class="mobile-cart-bar" id="mobile-bar" onclick="document.getElementById('cart-panel').scrollIntoView({behavior:'smooth'})">
+  <div>
+    <div style="font-size:0.78rem; opacity:0.85;"><span id="mobile-count">0</span> items in order</div>
+    <div style="font-weight:800; font-size:1.05rem;" id="mobile-total">$0.00</div>
+  </div>
+  <div style="background:var(--accent); padding:8px 14px; border-radius:8px; font-weight:700; font-size:0.9rem;">View Order ↑</div>
+</div>
+
+<!-- ITEM OPTION MODAL -->
+<div class="modal-backdrop" id="item-modal">
+  <div class="modal">
+    <h3 id="modal-item-name">Dish Name</h3>
+    <div class="form-group">
+      <label id="modal-variant-label">Select Size / Quantity</label>
+      <div class="option-pills" id="modal-variants"></div>
+    </div>
+    <div class="form-group">
+      <label>Quantity</label>
+      <input type="number" id="modal-qty" value="1" min="1" max="50" />
+    </div>
+    <div class="form-group">
+      <label>Special Requests / Notes</label>
+      <textarea id="modal-note" rows="2" placeholder="e.g., Extra spicy, no peanuts, sauce on side..."></textarea>
+    </div>
+    <button class="btn-primary" onclick="confirmAddItem()">Add to Order</button>
+    <button class="btn-secondary" onclick="closeModal('item-modal')">Cancel</button>
+  </div>
+</div>
+
+<!-- CUSTOM ITEM MODAL -->
+<div class="modal-backdrop" id="custom-modal">
+  <div class="modal">
+    <h3>Add Custom Menu Item</h3>
+    <div class="form-group">
+      <label>Dish Name</label>
+      <input type="text" id="custom-name" placeholder="e.g., Lechon Kawali (Half Tray)" />
+    </div>
+    <div class="form-group">
+      <label>Price ($)</label>
+      <input type="number" id="custom-price" step="0.01" placeholder="45.00" />
+    </div>
+    <div class="form-group">
+      <label>Quantity</label>
+      <input type="number" id="custom-qty" value="1" min="1" />
+    </div>
+    <div class="form-group">
+      <label>Special Requests</label>
+      <input type="text" id="custom-note" placeholder="Optional note" />
+    </div>
+    <button class="btn-primary" onclick="confirmCustomItem()">Add Custom Item</button>
+    <button class="btn-secondary" onclick="closeModal('custom-modal')">Cancel</button>
+  </div>
+</div>
+
+<!-- RECEIPT PREVIEW & PRINT MODAL -->
+<div class="modal-backdrop" id="receipt-modal">
+  <div class="modal">
+    <h3>Thermal Receipt Preview</h3>
+    <div id="receipt-print-zone">
+      <div id="receipt-preview"></div>
+    </div>
+    <button class="btn-primary" onclick="window.print()">🖨️ Print Receipt (80mm)</button>
+    <button class="btn-secondary" onclick="closeModal('receipt-modal')">Close</button>
+  </div>
+</div>
+
+<script>
+  const DEFAULT_MENU = [
+    {
+      id: "adobo",
+      name: "Adobo",
+      emoji: "🍲",
+      photo: "",
+      type: "Tray Size",
+      variants: [
+        { label: "Small Tray", price: 35 },
+        { label: "Half Tray", price: 55 },
+        { label: "Full Tray", price: 95 }
+      ]
+    },
+    {
+      id: "lumpia",
+      name: "Lumpia",
+      emoji: "🥟",
+      photo: "",
+      type: "Piece Count",
+      variants: [
+        { label: "25 Pieces", price: 25 },
+        { label: "50 Pieces", price: 45 },
+        { label: "75 Pieces", price: 65 },
+        { label: "100 Pieces", price: 85 }
+      ]
+    },
+    {
+      id: "pancit-bihon",
+      name: "Pancit Bihon",
+      emoji: "🍜",
+      photo: "",
+      type: "Tray Size",
+      variants: [
+        { label: "Small Tray", price: 30 },
+        { label: "Half Tray", price: 45 },
+        { label: "Full Tray", price: 80 }
+      ]
+    },
+    {
+      id: "palabok",
+      name: "Palabok",
+      emoji: "🍝",
+      photo: "",
+      type: "Tray Size",
+      variants: [
+        { label: "Small Tray", price: 35 },
+        { label: "Half Tray", price: 50 },
+        { label: "Full Tray", price: 90 }
+      ]
+    },
+    {
+      id: "bagnet",
+      name: "Bagnet",
+      emoji: "🥩",
+      photo: "",
+      type: "Tray Size",
+      variants: [
+        { label: "Small Tray", price: 45 },
+        { label: "Half Tray", price: 75 },
+        { label: "Full Tray", price: 130 }
+      ]
+    },
+    {
+      id: "chop-suey",
+      name: "Chop Suey",
+      emoji: "🥦",
+      photo: "",
+      type: "Tray Size",
+      variants: [
+        { label: "Small Tray", price: 30 },
+        { label: "Half Tray", price: 45 },
+        { label: "Full Tray", price: 80 }
+      ]
+    }
+  ];
+
+  let menu = JSON.parse(localStorage.getItem("pos_menu")) || JSON.parse(JSON.stringify(DEFAULT_MENU));
+  let settings = JSON.parse(localStorage.getItem("pos_settings")) || {
+    name: "Home Catering Kitchen",
+    sub: "Thank you for your order!"
+  };
+  let cart = [];
+  let activeItem = null;
+  let selectedVariantIdx = 0;
+
+  function init() {
+    document.getElementById("biz-title").textContent = settings.name;
+    document.getElementById("cfg-name").value = settings.name;
+    document.getElementById("cfg-sub").value = settings.sub;
+    renderMenu();
+    renderEditor();
+    renderCart();
+  }
+
+  function switchTab(tab) {
+    document.getElementById("tab-pos").classList.toggle("active", tab === "pos");
+    document.getElementById("tab-edit").classList.toggle("active", tab === "edit");
+    document.getElementById("pos-view").classList.toggle("hidden", tab !== "pos");
+    document.getElementById("edit-view").classList.toggle("active", tab === "edit");
+    document.getElementById("mobile-bar").style.display = tab === "pos" ? "flex" : "none";
+  }
+
+  function renderMenu() {
+    const grid = document.getElementById("menu-grid");
+    grid.innerHTML = "";
+    menu.forEach((item, index) => {
+      const minPrice = Math.min(...item.variants.map(v => v.price));
+      const card = document.createElement("div");
+      card.className = "card";
+      card.onclick = () => openItemModal(index);
+      card.innerHTML = `
+        ${item.photo
+          ? `<img src="${item.photo}" class="card-img" alt="${item.name}" />`
+          : `<div class="card-img">${item.emoji || "🍽️"}</div>`
+        }
+        <div class="card-body">
+          <div class="card-title">${item.name}</div>
+          <div class="card-sub">From $${minPrice.toFixed(2)}</div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function openItemModal(index) {
+    activeItem = menu[index];
+    selectedVariantIdx = 0;
+    document.getElementById("modal-item-name").textContent = activeItem.name;
+    document.getElementById("modal-variant-label").textContent = `Select ${activeItem.type}`;
+    document.getElementById("modal-qty").value = 1;
+    document.getElementById("modal-note").value = "";
+    renderVariantPills();
+    document.getElementById("item-modal").classList.add("open");
+  }
+
+  function renderVariantPills() {
+    const container = document.getElementById("modal-variants");
+    container.innerHTML = "";
+    activeItem.variants.forEach((v, idx) => {
+      const pill = document.createElement("div");
+      pill.className = "pill" + (idx === selectedVariantIdx ? " selected" : "");
+      pill.onclick = () => { selectedVariantIdx = idx; renderVariantPills(); };
+      pill.innerHTML = `${v.label}<span class="pill-price">$${Number(v.price).toFixed(2)}</span>`;
+      container.appendChild(pill);
+    });
+  }
+
+  function confirmAddItem() {
+    const variant = activeItem.variants[selectedVariantIdx];
+    const qty = Math.max(1, parseInt(document.getElementById("modal-qty").value) || 1);
+    const note = document.getElementById("modal-note").value.trim();
+    cart.push({
+      name: activeItem.name,
+      variant: variant.label,
+      price: Number(variant.price),
+      qty,
+      note
+    });
+    closeModal("item-modal");
+    renderCart();
+  }
+
+  function openCustomItemModal() {
+    document.getElementById("custom-name").value = "";
+    document.getElementById("custom-price").value = "";
+    document.getElementById("custom-qty").value = 1;
+    document.getElementById("custom-note").value = "";
+    document.getElementById("custom-modal").classList.add("open");
+  }
+
+  function confirmCustomItem() {
+    const name = document.getElementById("custom-name").value.trim();
+    const price = parseFloat(document.getElementById("custom-price").value);
+    const qty = Math.max(1, parseInt(document.getElementById("custom-qty").value) || 1);
+    const note = document.getElementById("custom-note").value.trim();
+    if (!name || isNaN(price)) return alert("Please enter a valid dish name and price.");
+    cart.push({ name, variant: "Custom", price, qty, note });
+    closeModal("custom-modal");
+    renderCart();
+  }
+
+  function removeCartItem(idx) {
+    cart.splice(idx, 1);
+    renderCart();
+  }
+
+  function clearCart() {
+    if (cart.length && confirm("Clear current order?")) {
+      cart = [];
+      document.getElementById("cust-name").value = "";
+      document.getElementById("cust-phone").value = "";
+      renderCart();
+    }
+  }
+
+  function calculateTotals() {
+    const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const taxRate = parseFloat(document.getElementById("tax-rate").value) || 0;
+    const delivery = parseFloat(document.getElementById("delivery-fee").value) || 0;
+    const tax = subtotal * (taxRate / 100);
+    const total = subtotal + tax + delivery;
+    return { subtotal, tax, delivery, total };
+  }
+
+  function renderCart() {
+    const list = document.getElementById("cart-list");
+    if (cart.length === 0) {
+      list.innerHTML = `<div style="text-align:center; color:var(--muted); padding:24px 0; font-size:0.9rem;">Tap a dish to add to order</div>`;
+    } else {
+      list.innerHTML = "";
+      cart.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "cart-item";
+        row.innerHTML = `
+          <div class="cart-item-info">
+            <div class="cart-item-title">${item.qty}x ${item.name}</div>
+            <div class="cart-item-meta">${item.variant} @ $${item.price.toFixed(2)}</div>
+            ${item.note ? `<div class="cart-item-note">Note: ${item.note}</div>` : ""}
+          </div>
+          <div class="cart-item-right">
+            <div class="cart-item-price">$${(item.price * item.qty).toFixed(2)}</div>
+            <button class="remove-btn" onclick="removeCartItem(${idx})">Remove</button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    const { subtotal, total } = calculateTotals();
+    document.getElementById("subtotal").textContent = `$${subtotal.toFixed(2)}`;
+    document.getElementById("grand-total").textContent = `$${total.toFixed(2)}`;
+    document.getElementById("mobile-total").textContent = `$${total.toFixed(2)}`;
+    document.getElementById("mobile-count").textContent = cart.reduce((s, i) => s + i.qty, 0);
+  }
+
+  function openReceiptModal() {
+    if (cart.length === 0) return alert("Add at least one item to the order first.");
+    const { subtotal, tax, delivery, total } = calculateTotals();
+    const custName = document.getElementById("cust-name").value.trim() || "Walk-in / Guest";
+    const custPhone = document.getElementById("cust-phone").value.trim();
+    const now = new Date().toLocaleString([], { dateStyle: "short", timeStyle: "short" });
+    const orderNum = Math.floor(1000 + Math.random() * 9000);
+
+    let itemsHtml = cart.map(item => `
+      <div style="margin-bottom:4px;">
+        <div class="r-row">
+          <span>${item.qty}x ${item.name} (${item.variant})</span>
+          <span>$${(item.price * item.qty).toFixed(2)}</span>
+        </div>
+        ${item.note ? `<div style="font-size:11px; padding-left:10px;">* ${item.note}</div>` : ""}
+      </div>
+    `).join("");
+
+    document.getElementById("receipt-preview").innerHTML = `
+      <div class="r-center r-bold" style="font-size:15px;">${settings.name}</div>
+      <div class="r-center" style="font-size:11px;">${settings.sub}</div>
+      <div class="r-divider"></div>
+      <div>Order #: ${orderNum}</div>
+      <div>Date: ${now}</div>
+      <div>Customer: ${custName}</div>
+      ${custPhone ? `<div>Info: ${custPhone}</div>` : ""}
+      <div class="r-divider"></div>
+      ${itemsHtml}
+      <div class="r-divider"></div>
+      <div class="r-row"><span>Subtotal:</span><span>$${subtotal.toFixed(2)}</span></div>
+      ${tax > 0 ? `<div class="r-row"><span>Tax:</span><span>$${tax.toFixed(2)}</span></div>` : ""}
+      ${delivery > 0 ? `<div class="r-row"><span>Delivery/Fee:</span><span>$${delivery.toFixed(2)}</span></div>` : ""}
+      <div class="r-row r-bold" style="font-size:15px; margin-top:4px;"><span>TOTAL:</span><span>$${total.toFixed(2)}</span></div>
+      <div class="r-divider"></div>
+      <div class="r-center" style="font-size:11px; margin-top:6px;">Salamat! Thank you for supporting our kitchen!</div>
+    `;
+
+    document.getElementById("receipt-modal").classList.add("open");
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  /* Menu & Settings Editor */
+  function saveSettings() {
+    settings.name = document.getElementById("cfg-name").value.trim() || "Home Catering Kitchen";
+    settings.sub = document.getElementById("cfg-sub").value.trim();
+    localStorage.setItem("pos_settings", JSON.stringify(settings));
+    document.getElementById("biz-title").textContent = settings.name;
+    alert("Business header saved!");
+  }
+
+  function renderEditor() {
+    const container = document.getElementById("editor-list");
+    container.innerHTML = "";
+    menu.forEach((item, mIdx) => {
+      const box = document.createElement("div");
+      box.style.cssText = "border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px; background:#f8fafc;";
+      let variantsHtml = item.variants.map((v, vIdx) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+          <span style="font-size:0.85rem;">${v.label}</span>
+          <input type="number" step="0.5" value="${v.price}" style="width:90px; padding:4px 8px;"
+            onchange="updatePrice(${mIdx}, ${vIdx}, this.value)" />
+        </div>
+      `).join("");
+
+      box.innerHTML = `
+        <div style="font-weight:700; margin-bottom:6px;">${item.emoji} ${item.name}</div>
+        <div style="margin-bottom:6px;">
+          <label style="font-size:0.75rem; color:var(--muted);">Optional Photo URL (or leave blank)</label>
+          <input type="text" value="${item.photo || ""}" placeholder="https://..." style="padding:5px 8px; font-size:0.8rem;"
+            onchange="updatePhoto(${mIdx}, this.value)" />
+        </div>
+        ${variantsHtml}
+      `;
+      container.appendChild(box);
+    });
+  }
+
+  function updatePrice(mIdx, vIdx, val) {
+    menu[mIdx].variants[vIdx].price = Math.max(0, parseFloat(val) || 0);
+    localStorage.setItem("pos_menu", JSON.stringify(menu));
+    renderMenu();
+  }
+
+  function updatePhoto(mIdx, url) {
+    menu[mIdx].photo = url.trim();
+    localStorage.setItem("pos_menu", JSON.stringify(menu));
+    renderMenu();
+  }
+
+  function resetDefaultMenu() {
+    if (confirm("Reset all prices and photos back to defaults?")) {
+      menu = JSON.parse(JSON.stringify(DEFAULT_MENU));
+      localStorage.setItem("pos_menu", JSON.stringify(menu));
+      renderMenu();
+      renderEditor();
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
