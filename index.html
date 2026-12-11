@@ -47,6 +47,7 @@
     .editor-top-grid > *,
     .editor-name-row > *,
     .header-field-row > *,
+    .option-field-editor-row > *,
     .field-wrap {
       min-width: 0;
     }
@@ -96,7 +97,6 @@
       .mobile-cart-bar { display: none !important; }
     }
 
-    /* Search & Category Filter Pills on Register */
     .menu-search-input {
       margin-bottom: 8px;
       background: var(--surface);
@@ -150,7 +150,6 @@
       background: var(--border);
     }
 
-    /* Menu Grid */
     .menu-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -201,7 +200,6 @@
     .card-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 3px; word-break: break-word; line-height: 1.25; }
     .card-sub { font-size: 0.75rem; color: var(--muted); }
 
-    /* Order / Cart Panel */
     .panel {
       width: 100%;
       max-width: 100%;
@@ -216,7 +214,7 @@
       box-shadow: 0 4px 14px rgba(37, 99, 235, 0.12);
     }
     .panel h2 { font-size: 0.98rem; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
-    
+
     .txn-badge {
       background: #fef3c7;
       color: #92400e;
@@ -258,9 +256,7 @@
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 6px;
     }
-    .schedule-grid .date-col {
-      grid-column: 1 / -1;
-    }
+    .schedule-grid .date-col { grid-column: 1 / -1; }
     @media (min-width: 440px) {
       .schedule-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr) minmax(0, 1fr); }
       .schedule-grid .date-col { grid-column: auto; }
@@ -306,7 +302,7 @@
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
       gap: 8px;
     }
-    
+
     input, select, textarea {
       width: 100%;
       max-width: 100%;
@@ -435,7 +431,6 @@
     }
     .btn-backup.import { background: #0f766e; }
 
-    /* Sales Analytics Tab */
     .timeframe-bar {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -528,7 +523,6 @@
       font-weight: 600;
     }
 
-    /* Orders Status Tabs & Cards */
     .order-status-tabs {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -631,7 +625,6 @@
     .btn-mini.reopen { background: #fef3c7; color: #92400e; border-color: #fde68a; }
     .btn-mini.del { color: var(--danger); border-color: #fecaca; margin-left: auto; }
 
-    /* Dynamic Business Header Fields */
     .header-fields-box {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -648,7 +641,7 @@
       margin-top: 6px;
     }
 
-    /* Editor Cards */
+    /* Dynamic Item Option Fields in Editor & Modals */
     .editor-item-card {
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -674,20 +667,34 @@
       gap: 8px;
       margin-bottom: 8px;
     }
-    .editor-protein-box {
+    .option-fields-box {
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 8px;
       margin-bottom: 8px;
     }
-    .protein-tag-list {
+    .option-field-block {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      margin-top: 8px;
+    }
+    .option-field-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .option-tag-list {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
       margin-bottom: 6px;
     }
-    .protein-tag {
+    .option-tag {
       display: inline-flex;
       align-items: center;
       gap: 5px;
@@ -699,31 +706,10 @@
       font-size: 0.76rem;
       font-weight: 700;
     }
-    .protein-tag button {
+    .option-tag button {
       background: none;
       border: none;
       color: #92400e;
-      font-weight: 800;
-      cursor: pointer;
-      font-size: 0.85rem;
-      line-height: 1;
-    }
-    .noodle-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: #e0f2fe;
-      color: #075985;
-      border: 1px solid #bae6fd;
-      padding: 3px 8px;
-      border-radius: 99px;
-      font-size: 0.76rem;
-      font-weight: 700;
-    }
-    .noodle-tag button {
-      background: none;
-      border: none;
-      color: #075985;
       font-weight: 800;
       cursor: pointer;
       font-size: 0.85rem;
@@ -752,7 +738,6 @@
       border-top: 1px dashed var(--border);
     }
 
-    /* Photo Upload Controls in Editor */
     .photo-upload-row {
       display: flex;
       align-items: center;
@@ -796,7 +781,6 @@
       cursor: pointer;
     }
 
-    /* Mobile Bottom Bar */
     .mobile-cart-bar {
       position: fixed;
       bottom: 0;
@@ -813,7 +797,6 @@
       box-shadow: 0 -2px 10px rgba(0,0,0,0.15);
     }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -839,7 +822,7 @@
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
     .option-pills { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; max-height: 230px; overflow-y: auto; }
-    .protein-pills { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 8px; }
+    .choice-pills { display: grid; grid-template-columns: repeat(auto-fit, minmax(82px, 1fr)); gap: 8px; }
     .pill {
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -864,12 +847,10 @@
     }
     .modal-sub-box.open { display: flex; }
 
-    /* Views */
     .view-section { display: none; }
     .view-section.active { display: block; }
     .pos-section.hidden { display: none; }
 
-    /* Thermal Receipt Area */
     #receipt-preview {
       font-family: "Courier New", Courier, monospace;
       background: #fff;
@@ -923,13 +904,8 @@
       <button class="btn-sm" style="background:var(--primary);" onclick="openCustomItemModal()">+ Custom Dish</button>
     </div>
 
-    <!-- QUICK DISH SEARCH -->
     <input type="search" id="menu-search" class="menu-search-input" placeholder="Search dishes (e.g., Pancit, Adobo, Lumpia, Kare Kare)..." oninput="renderMenu()" />
-
-    <!-- CATEGORY FILTER TABS -->
     <div class="category-bar" id="register-category-bar"></div>
-
-    <!-- MENU ITEMS CONTAINER -->
     <div id="menu-sections-wrap"></div>
   </div>
 
@@ -971,7 +947,6 @@
         <input type="tel" id="cust-phone" placeholder="(555) 555-5555" />
       </div>
 
-      <!-- 3-FIELD SCHEDULE: DATE, AUTO DAY OF WEEK, EXACT TIME -->
       <div class="field-wrap full">
         <label id="schedule-group-label">Pickup Schedule (Date, Day &amp; Exact Time)</label>
         <div class="schedule-grid">
@@ -990,7 +965,6 @@
         </div>
       </div>
 
-      <!-- CONDITIONAL ORDER-LEVEL SPECIAL INSTRUCTIONS -->
       <div class="field-wrap">
         <label>Special Instructions?</label>
         <div class="toggle-group">
@@ -999,7 +973,6 @@
         </div>
       </div>
 
-      <!-- PREPAID TOGGLE -->
       <div class="field-wrap">
         <label>Prepaid?</label>
         <div class="toggle-group">
@@ -1013,7 +986,6 @@
         <textarea id="order-special-instructions" rows="2" placeholder="e.g., Extra serving spoons, call upon arrival, nut allergy..."></textarea>
       </div>
 
-      <!-- CONDITIONAL PREPAID DETAILS -->
       <div class="sub-box" id="prepaid-box">
         <div class="sub-box-title">Prepayment Details</div>
         <div class="prepaid-row">
@@ -1036,7 +1008,6 @@
         </div>
       </div>
 
-      <!-- CONDITIONAL DELIVERY ADDRESS & GATE CODE -->
       <div class="sub-box" id="delivery-address-box">
         <div class="sub-box-title">Delivery Address</div>
 
@@ -1120,7 +1091,6 @@
       <span style="font-size:0.8rem; color:var(--muted);" id="history-summary">0 orders</span>
     </h2>
 
-    <!-- OPEN vs CLOSED vs ALL TABS -->
     <div class="order-status-tabs">
       <button type="button" class="status-tab-btn open-tab active" id="status-tab-open" onclick="setOrderStatusFilter('OPEN')">
         Open (<span id="count-open-orders">0</span>)
@@ -1134,7 +1104,7 @@
     </div>
 
     <div class="history-search-row">
-      <input type="search" id="txn-search" placeholder="Search TXN #, name, date, protein, noodles, address, dish..." oninput="renderHistory()" />
+      <input type="search" id="txn-search" placeholder="Search TXN #, name, date, options, address, dish..." oninput="renderHistory()" />
       <select id="txn-filter" onchange="renderHistory()">
         <option value="ALL">All Types</option>
         <option value="Pickup">Pickup</option>
@@ -1242,7 +1212,7 @@
       <span>Menu Items, Portions &amp; Photos</span>
       <button type="button" class="btn-sm" style="background:var(--success); border-color:var(--success);" onclick="openNewMenuItemModal()">+ Add New Menu Item</button>
     </h2>
-    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">Edit any dish's name, category, portion type (<strong>Trays</strong>, <strong>Pieces</strong>, or <strong>lbs</strong>), protein/noodle options, portion sizes, and prices. Changes save automatically.</p>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">Configure option fields per dish (<strong>Protein</strong>, <strong>Noodles</strong>, or <strong>Custom Label</strong> with preset or custom choices), portion sizes, and photos. Dishes without option fields require no extra choice.</p>
     <div style="display:grid; grid-template-columns: minmax(0, 1fr) auto; gap:8px; margin-bottom:12px;">
       <input type="search" id="editor-search" placeholder="Filter menu editor by dish name..." oninput="renderEditor()" />
       <select id="editor-cat-filter" onchange="renderEditor()"></select>
@@ -1286,14 +1256,16 @@
         <option value="lbs">lbs (1 lb – 8 lbs)</option>
       </select>
     </div>
-    <div class="form-group">
-      <label>Protein / Variety Options (Optional — select any that apply)</label>
-      <div class="protein-pills" id="new-dish-proteins"></div>
+
+    <div class="option-fields-box" style="margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span style="font-size:0.78rem; font-weight:700; color:var(--primary);">Option Fields (Optional)</span>
+        <button type="button" class="btn-mini print" style="padding:4px 8px;" onclick="addNewDishOptionField()">+ Add Field</button>
+      </div>
+      <p style="font-size:0.74rem; color:var(--muted); margin-top:2px;">Leave empty if this dish has no extra options. Choose <strong>Protein</strong>, <strong>Noodles</strong>, or <strong>Custom Label</strong>.</p>
+      <div id="new-dish-option-fields"></div>
     </div>
-    <div class="form-group">
-      <label>Noodles Options (Optional — select any that apply)</label>
-      <div class="protein-pills" id="new-dish-noodles"></div>
-    </div>
+
     <button class="btn-primary" onclick="confirmNewMenuItem()">Create Menu Item</button>
     <button class="btn-secondary" onclick="closeModal('new-menu-item-modal')">Cancel</button>
   </div>
@@ -1303,14 +1275,7 @@
 <div class="modal-backdrop" id="item-modal">
   <div class="modal">
     <h3 id="modal-item-name">Dish Name</h3>
-    <div class="form-group" id="modal-protein-group" style="display:none;">
-      <label>Protein / Choice</label>
-      <div class="protein-pills" id="modal-proteins"></div>
-    </div>
-    <div class="form-group" id="modal-noodle-group" style="display:none;">
-      <label>Noodles</label>
-      <div class="protein-pills" id="modal-noodles"></div>
-    </div>
+    <div id="modal-dynamic-option-fields"></div>
     <div class="form-group">
       <label id="modal-variant-label">Select Portion</label>
       <div class="option-pills" id="modal-variants"></div>
@@ -1393,60 +1358,19 @@
 
 <script>
   const CATEGORIES = [
-    "Main",
-    "Beef",
-    "Pork",
-    "Chicken",
-    "Seafood",
-    "Noodles",
-    "Vegetables",
-    "BBQ",
-    "Street Food",
-    "Rice",
-    "Appetizer",
-    "Dessert",
-    "Beverage",
-    "Extras"
+    "Main", "Beef", "Pork", "Chicken", "Seafood", "Noodles",
+    "Vegetables", "BBQ", "Street Food", "Rice", "Appetizer",
+    "Dessert", "Beverage", "Extras"
   ];
   const PORTION_TYPES = ["Trays", "Pieces", "lbs"];
   const STANDARD_PROTEINS = [
-    "Pork",
-    "Chicken",
-    "Beef",
-    "Squid",
-    "Shrimp",
-    "Fish",
-    "Tilapia",
-    "Pompano",
-    "Vegetable",
-    "Gata",
-    "Alamang",
-    "Bagoong",
-    "Ginisa",
-    "Ube Cheese",
-    "Pandan Cheese",
-    "Plain Cheese",
-    "Original",
-    "Pandan",
-    "Ube",
-    "Mango",
-    "Strawberry",
-    "Avocado",
-    "Peach",
-    "Cheese Topping",
-    "Coconut Topping",
-    "Latik Topping"
+    "Pork", "Chicken", "Beef", "Squid", "Shrimp", "Fish", "Tilapia", "Pompano",
+    "Vegetable", "Gata", "Alamang", "Bagoong", "Ginisa", "Ube Cheese",
+    "Pandan Cheese", "Plain Cheese", "Original", "Pandan", "Ube", "Mango",
+    "Strawberry", "Avocado", "Peach", "Cheese Topping", "Coconut Topping", "Latik Topping"
   ];
   const STANDARD_NOODLES = [
-    "Bihon",
-    "Miki Bihon",
-    "Canton",
-    "Palabok",
-    "Sotanghon",
-    "Udon",
-    "Yakisoba",
-    "Misua",
-    "Mami"
+    "Bihon", "Miki Bihon", "Canton", "Palabok", "Sotanghon", "Udon", "Yakisoba", "Misua", "Mami"
   ];
 
   const PORTION_PRESETS = {
@@ -1511,16 +1435,24 @@
     ]
   };
 
+  /*
+    Each item's `optionFields` array holds 0 or more dynamic option groups:
+    {
+      fieldKind: "protein" | "noodles" | "custom",
+      customLabel: "",        // used when fieldKind === "custom"
+      choices: []             // list of choice strings for pills
+    }
+  */
   const DEFAULT_MENU = [
-    /* MAIN */
     {
       id: "adobo",
       name: "Adobo",
       category: "Main",
       emoji: "🍲",
       photo: "",
-      proteins: ["Pork", "Chicken", "Beef", "Squid"],
-      noodles: [],
+      optionFields: [
+        { fieldKind: "protein", customLabel: "", choices: ["Pork", "Chicken", "Beef", "Squid"] }
+      ],
       portionType: "Trays",
       variants: [
         { label: "Small Tray", price: 35 },
@@ -1534,35 +1466,23 @@
       category: "Main",
       emoji: "🥩",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "lbs",
       variants: [
-        { label: "1 lb", price: 18 },
-        { label: "2 lbs", price: 35 },
-        { label: "3 lbs", price: 52 },
-        { label: "4 lbs", price: 68 },
-        { label: "5 lbs", price: 85 },
-        { label: "6 lbs", price: 100 },
-        { label: "7 lbs", price: 115 },
-        { label: "8 lbs", price: 130 }
+        { label: "1 lb", price: 18 }, { label: "2 lbs", price: 35 }, { label: "3 lbs", price: 52 },
+        { label: "4 lbs", price: 68 }, { label: "5 lbs", price: 85 }, { label: "6 lbs", price: 100 },
+        { label: "7 lbs", price: 115 }, { label: "8 lbs", price: 130 }
       ]
     },
-
-    /* BEEF CATEGORY */
     {
       id: "beef-lumpiang-shanghai",
       name: "Beef Lumpiang Shanghai",
       category: "Beef",
       emoji: "🥟",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "25 Pieces", price: 20 },
-        { label: "50 Pieces", price: 40 }
-      ]
+      variants: [{ label: "25 Pieces", price: 20 }, { label: "50 Pieces", price: 40 }]
     },
     {
       id: "beef-siomai",
@@ -1570,13 +1490,9 @@
       category: "Beef",
       emoji: "🥟",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "25 Pieces", price: 25 },
-        { label: "50 Pieces", price: 45 }
-      ]
+      variants: [{ label: "25 Pieces", price: 25 }, { label: "50 Pieces", price: 45 }]
     },
     {
       id: "tapa",
@@ -1584,14 +1500,9 @@
       category: "Beef",
       emoji: "🥩",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 40 },
-        { label: "Medium Tray", price: 75 },
-        { label: "Full Tray", price: 150 }
-      ]
+      variants: [{ label: "Small Tray", price: 40 }, { label: "Medium Tray", price: 75 }, { label: "Full Tray", price: 150 }]
     },
     {
       id: "bistek",
@@ -1599,14 +1510,9 @@
       category: "Beef",
       emoji: "🥩",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 40 },
-        { label: "Medium Tray", price: 75 },
-        { label: "Full Tray", price: 150 }
-      ]
+      variants: [{ label: "Small Tray", price: 40 }, { label: "Medium Tray", price: 75 }, { label: "Full Tray", price: 150 }]
     },
     {
       id: "beef-broccoli",
@@ -1614,14 +1520,9 @@
       category: "Beef",
       emoji: "🥦",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 40 },
-        { label: "Medium Tray", price: 75 },
-        { label: "Full Tray", price: 150 }
-      ]
+      variants: [{ label: "Small Tray", price: 40 }, { label: "Medium Tray", price: 75 }, { label: "Full Tray", price: 150 }]
     },
     {
       id: "nilaga-bulalo",
@@ -1629,14 +1530,9 @@
       category: "Beef",
       emoji: "🍲",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 40 },
-        { label: "Medium Tray", price: 75 },
-        { label: "Full Tray", price: 150 }
-      ]
+      variants: [{ label: "Small Tray", price: 40 }, { label: "Medium Tray", price: 75 }, { label: "Full Tray", price: 150 }]
     },
     {
       id: "beef-kare-kare",
@@ -1644,14 +1540,9 @@
       category: "Beef",
       emoji: "🍲",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 48 },
-        { label: "Medium Tray", price: 85 },
-        { label: "Full Tray", price: 170 }
-      ]
+      variants: [{ label: "Small Tray", price: 48 }, { label: "Medium Tray", price: 85 }, { label: "Full Tray", price: 170 }]
     },
     {
       id: "oxtail-kare-kare",
@@ -1659,14 +1550,9 @@
       category: "Beef",
       emoji: "🍲",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 55 },
-        { label: "Medium Tray", price: 95 },
-        { label: "Full Tray", price: 190 }
-      ]
+      variants: [{ label: "Small Tray", price: 55 }, { label: "Medium Tray", price: 95 }, { label: "Full Tray", price: 190 }]
     },
     {
       id: "beef-cream-mushroom",
@@ -1674,14 +1560,9 @@
       category: "Beef",
       emoji: "🥩",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 45 },
-        { label: "Medium Tray", price: 80 },
-        { label: "Full Tray", price: 160 }
-      ]
+      variants: [{ label: "Small Tray", price: 45 }, { label: "Medium Tray", price: 80 }, { label: "Full Tray", price: 160 }]
     },
     {
       id: "caldereta",
@@ -1689,14 +1570,9 @@
       category: "Beef",
       emoji: "🍲",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 45 },
-        { label: "Medium Tray", price: 80 },
-        { label: "Full Tray", price: 160 }
-      ]
+      variants: [{ label: "Small Tray", price: 45 }, { label: "Medium Tray", price: 80 }, { label: "Full Tray", price: 160 }]
     },
     {
       id: "beef-pares",
@@ -1704,14 +1580,9 @@
       category: "Beef",
       emoji: "🍲",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 40 },
-        { label: "Medium Tray", price: 75 },
-        { label: "Full Tray", price: 150 }
-      ]
+      variants: [{ label: "Small Tray", price: 40 }, { label: "Medium Tray", price: 75 }, { label: "Full Tray", price: 150 }]
     },
     {
       id: "sweet-and-sour-meatballs",
@@ -1719,14 +1590,9 @@
       category: "Beef",
       emoji: "🧆",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "beefy-nacho-dip-with-chips",
@@ -1734,14 +1600,9 @@
       category: "Beef",
       emoji: "🧀",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "beef-sweet-chili-green-beans",
@@ -1749,30 +1610,19 @@
       category: "Beef",
       emoji: "🥩",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
-
-    /* PORK CATEGORY */
     {
       id: "pork-lumpiang-shanghai",
       name: "Pork Lumpiang Shanghai",
       category: "Pork",
       emoji: "🥟",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "25 Pieces", price: 20 },
-        { label: "50 Pieces", price: 40 }
-      ]
+      variants: [{ label: "25 Pieces", price: 20 }, { label: "50 Pieces", price: 40 }]
     },
     {
       id: "pork-siomai",
@@ -1780,13 +1630,9 @@
       category: "Pork",
       emoji: "🥟",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "25 Pieces", price: 25 },
-        { label: "50 Pieces", price: 45 }
-      ]
+      variants: [{ label: "25 Pieces", price: 25 }, { label: "50 Pieces", price: 45 }]
     },
     {
       id: "siopao-with-sauce",
@@ -1794,12 +1640,9 @@
       category: "Pork",
       emoji: "🥟",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "4 Pieces", price: 12 }
-      ]
+      variants: [{ label: "4 Pieces", price: 12 }]
     },
     {
       id: "pork-adobo",
@@ -1807,14 +1650,9 @@
       category: "Pork",
       emoji: "🍲",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "dinuguan",
@@ -1822,14 +1660,9 @@
       category: "Pork",
       emoji: "🍲",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 40 },
-        { label: "Medium Tray", price: 75 },
-        { label: "Full Tray", price: 150 }
-      ]
+      variants: [{ label: "Small Tray", price: 40 }, { label: "Medium Tray", price: 75 }, { label: "Full Tray", price: 150 }]
     },
     {
       id: "pork-sinigang",
@@ -1837,14 +1670,9 @@
       category: "Pork",
       emoji: "🍲",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "bicol-express",
@@ -1852,14 +1680,9 @@
       category: "Pork",
       emoji: "🌶️",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 40 },
-        { label: "Medium Tray", price: 75 },
-        { label: "Full Tray", price: 150 }
-      ]
+      variants: [{ label: "Small Tray", price: 40 }, { label: "Medium Tray", price: 75 }, { label: "Full Tray", price: 150 }]
     },
     {
       id: "pork-kare-kare",
@@ -1867,14 +1690,9 @@
       category: "Pork",
       emoji: "🍲",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 45 },
-        { label: "Medium Tray", price: 80 },
-        { label: "Full Tray", price: 160 }
-      ]
+      variants: [{ label: "Small Tray", price: 45 }, { label: "Medium Tray", price: 80 }, { label: "Full Tray", price: 160 }]
     },
     {
       id: "menudo",
@@ -1882,14 +1700,9 @@
       category: "Pork",
       emoji: "🍲",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "bopis",
@@ -1897,14 +1710,9 @@
       category: "Pork",
       emoji: "🍲",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "humba",
@@ -1912,14 +1720,9 @@
       category: "Pork",
       emoji: "🥩",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "dinakdakan",
@@ -1927,14 +1730,9 @@
       category: "Pork",
       emoji: "🥩",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "lechon-kawali-bagnet",
@@ -1942,12 +1740,9 @@
       category: "Pork",
       emoji: "🥩",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "lbs",
-      variants: [
-        { label: "1 lb", price: 16 }
-      ]
+      variants: [{ label: "1 lb", price: 16 }]
     },
     {
       id: "sizzling-sisig",
@@ -1955,14 +1750,9 @@
       category: "Pork",
       emoji: "🍳",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 40 },
-        { label: "Medium Tray", price: 75 },
-        { label: "Full Tray", price: 150 }
-      ]
+      variants: [{ label: "Small Tray", price: 40 }, { label: "Medium Tray", price: 75 }, { label: "Full Tray", price: 150 }]
     },
     {
       id: "longganisa",
@@ -1970,14 +1760,9 @@
       category: "Pork",
       emoji: "🌭",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "grilled-liempo-pork",
@@ -1985,12 +1770,9 @@
       category: "Pork",
       emoji: "🥓",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "lbs",
-      variants: [
-        { label: "1 lb", price: 15 }
-      ]
+      variants: [{ label: "1 lb", price: 15 }]
     },
     {
       id: "binagoongan",
@@ -1998,14 +1780,9 @@
       category: "Pork",
       emoji: "🍲",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 40 },
-        { label: "Medium Tray", price: 75 },
-        { label: "Full Tray", price: 150 }
-      ]
+      variants: [{ label: "Small Tray", price: 40 }, { label: "Medium Tray", price: 75 }, { label: "Full Tray", price: 150 }]
     },
     {
       id: "pochero",
@@ -2013,14 +1790,9 @@
       category: "Pork",
       emoji: "🍲",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "crispy-pata",
@@ -2028,12 +1800,9 @@
       category: "Pork",
       emoji: "🍖",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "Per Piece", price: 25 }
-      ]
+      variants: [{ label: "Per Piece", price: 25 }]
     },
     {
       id: "tokwat-baboy",
@@ -2041,14 +1810,9 @@
       category: "Pork",
       emoji: "🥩",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "giniling-na-baboy",
@@ -2056,14 +1820,9 @@
       category: "Pork",
       emoji: "🍲",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "pork-bbq",
@@ -2071,12 +1830,9 @@
       category: "Pork",
       emoji: "🍢",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "10 Pieces", price: 30 }
-      ]
+      variants: [{ label: "10 Pieces", price: 30 }]
     },
     {
       id: "sweet-and-sour-pork",
@@ -2084,14 +1840,9 @@
       category: "Pork",
       emoji: "🍖",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "bbq-ribs",
@@ -2099,14 +1850,9 @@
       category: "Pork",
       emoji: "🍖",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "musubi",
@@ -2114,28 +1860,19 @@
       category: "Pork",
       emoji: "🍙",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "Per Piece", price: 3.5 }
-      ]
+      variants: [{ label: "Per Piece", price: 3.5 }]
     },
-
-    /* CHICKEN CATEGORY */
     {
       id: "chicken-lumpiang-shanghai",
       name: "Chicken Lumpiang Shanghai",
       category: "Chicken",
       emoji: "🥟",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "25 Pieces", price: 20 },
-        { label: "50 Pieces", price: 40 }
-      ]
+      variants: [{ label: "25 Pieces", price: 20 }, { label: "50 Pieces", price: 40 }]
     },
     {
       id: "chicken-siomai",
@@ -2143,13 +1880,9 @@
       category: "Chicken",
       emoji: "🥟",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "25 Pieces", price: 25 },
-        { label: "50 Pieces", price: 45 }
-      ]
+      variants: [{ label: "25 Pieces", price: 25 }, { label: "50 Pieces", price: 45 }]
     },
     {
       id: "chicken-pastel",
@@ -2157,14 +1890,9 @@
       category: "Chicken",
       emoji: "🥧",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "chicken-adobo",
@@ -2172,14 +1900,9 @@
       category: "Chicken",
       emoji: "🍗",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 35 },
-        { label: "Medium Tray", price: 65 },
-        { label: "Full Tray", price: 130 }
-      ]
+      variants: [{ label: "Small Tray", price: 35 }, { label: "Medium Tray", price: 65 }, { label: "Full Tray", price: 130 }]
     },
     {
       id: "chicken-curry",
@@ -2187,14 +1910,9 @@
       category: "Chicken",
       emoji: "🍛",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "chicken-tinola",
@@ -2202,14 +1920,9 @@
       category: "Chicken",
       emoji: "🍲",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 35 },
-        { label: "Medium Tray", price: 65 },
-        { label: "Full Tray", price: 130 }
-      ]
+      variants: [{ label: "Small Tray", price: 35 }, { label: "Medium Tray", price: 65 }, { label: "Full Tray", price: 130 }]
     },
     {
       id: "chicken-hamonado",
@@ -2217,14 +1930,9 @@
       category: "Chicken",
       emoji: "🍗",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "chicken-afritada",
@@ -2232,14 +1940,9 @@
       category: "Chicken",
       emoji: "🍗",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "ginataang-manok",
@@ -2247,14 +1950,9 @@
       category: "Chicken",
       emoji: "🍲",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "spicy-chicken",
@@ -2262,14 +1960,9 @@
       category: "Chicken",
       emoji: "🌶️",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 35 },
-        { label: "Medium Tray", price: 65 },
-        { label: "Full Tray", price: 130 }
-      ]
+      variants: [{ label: "Small Tray", price: 35 }, { label: "Medium Tray", price: 65 }, { label: "Full Tray", price: 130 }]
     },
     {
       id: "pininyahang-manok",
@@ -2277,14 +1970,9 @@
       category: "Chicken",
       emoji: "🍍",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "chicken-leg-quarter-inasal",
@@ -2292,12 +1980,9 @@
       category: "Chicken",
       emoji: "🍗",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "Per Piece", price: 8 }
-      ]
+      variants: [{ label: "Per Piece", price: 8 }]
     },
     {
       id: "arroz-caldo",
@@ -2305,14 +1990,9 @@
       category: "Chicken",
       emoji: "🥣",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 33 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 33 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "sinampalukang-manok",
@@ -2320,14 +2000,9 @@
       category: "Chicken",
       emoji: "🍲",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 35 },
-        { label: "Medium Tray", price: 65 },
-        { label: "Full Tray", price: 130 }
-      ]
+      variants: [{ label: "Small Tray", price: 35 }, { label: "Medium Tray", price: 65 }, { label: "Full Tray", price: 130 }]
     },
     {
       id: "buffalo-chicken-wings",
@@ -2335,14 +2010,9 @@
       category: "Chicken",
       emoji: "🍗",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "spicy-ginataang-manok",
@@ -2350,14 +2020,9 @@
       category: "Chicken",
       emoji: "🌶️",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "chicken-bbq-skewers",
@@ -2365,29 +2030,19 @@
       category: "Chicken",
       emoji: "🍢",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "10 Pieces", price: 30 }
-      ]
+      variants: [{ label: "10 Pieces", price: 30 }]
     },
-
-    /* SEAFOOD CATEGORY */
     {
       id: "adobong-pusit",
       name: "Adobong Pusit",
       category: "Seafood",
       emoji: "🦑",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "sarciado",
@@ -2395,14 +2050,9 @@
       category: "Seafood",
       emoji: "🐟",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "sweet-and-sour-fish",
@@ -2410,14 +2060,11 @@
       category: "Seafood",
       emoji: "🐟",
       photo: "",
-      proteins: ["Tilapia", "Pompano"],
-      noodles: [],
+      optionFields: [
+        { fieldKind: "protein", customLabel: "", choices: ["Tilapia", "Pompano"] }
+      ],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "garlic-buttered-shrimp",
@@ -2425,14 +2072,9 @@
       category: "Seafood",
       emoji: "🍤",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "paksiw",
@@ -2440,14 +2082,9 @@
       category: "Seafood",
       emoji: "🐟",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "ginisang-tahong",
@@ -2455,14 +2092,9 @@
       category: "Seafood",
       emoji: "🦪",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "fried-tilapia-mp",
@@ -2470,12 +2102,9 @@
       category: "Seafood",
       emoji: "🐟",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "Per Piece", price: 0 }
-      ]
+      variants: [{ label: "Per Piece", price: 0 }]
     },
     {
       id: "fried-pompano-mp",
@@ -2483,12 +2112,9 @@
       category: "Seafood",
       emoji: "🐟",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "Per Piece", price: 0 }
-      ]
+      variants: [{ label: "Per Piece", price: 0 }]
     },
     {
       id: "crab-salad",
@@ -2496,14 +2122,9 @@
       category: "Seafood",
       emoji: "🦀",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "bistek-na-bangus",
@@ -2511,14 +2132,9 @@
       category: "Seafood",
       emoji: "🐟",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "daing-na-bangus-mp",
@@ -2526,12 +2142,9 @@
       category: "Seafood",
       emoji: "🐟",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "Per Piece", price: 0 }
-      ]
+      variants: [{ label: "Per Piece", price: 0 }]
     },
     {
       id: "calamari",
@@ -2539,12 +2152,9 @@
       category: "Seafood",
       emoji: "🦑",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "lbs",
-      variants: [
-        { label: "1 lb", price: 15 }
-      ]
+      variants: [{ label: "1 lb", price: 15 }]
     },
     {
       id: "tempura-seafood",
@@ -2552,14 +2162,11 @@
       category: "Seafood",
       emoji: "🍤",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
       variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 },
-        { label: "30 Pieces", price: 38 }
+        { label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }, { label: "30 Pieces", price: 38 }
       ]
     },
     {
@@ -2568,14 +2175,9 @@
       category: "Seafood",
       emoji: "🦪",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "fried-galunggong-mp",
@@ -2583,12 +2185,9 @@
       category: "Seafood",
       emoji: "🐟",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "lbs",
-      variants: [
-        { label: "1 lb", price: 0 }
-      ]
+      variants: [{ label: "1 lb", price: 0 }]
     },
     {
       id: "ginataang-pusit",
@@ -2596,14 +2195,9 @@
       category: "Seafood",
       emoji: "🦑",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 40 },
-        { label: "Medium Tray", price: 75 },
-        { label: "Full Tray", price: 150 }
-      ]
+      variants: [{ label: "Small Tray", price: 40 }, { label: "Medium Tray", price: 75 }, { label: "Full Tray", price: 150 }]
     },
     {
       id: "baked-cheesy-mussels",
@@ -2611,14 +2205,9 @@
       category: "Seafood",
       emoji: "🦪",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "crab-rangoons",
@@ -2626,12 +2215,9 @@
       category: "Seafood",
       emoji: "🥟",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "25 Pieces", price: 35 }
-      ]
+      variants: [{ label: "25 Pieces", price: 35 }]
     },
     {
       id: "baked-salmon-mp",
@@ -2639,14 +2225,9 @@
       category: "Seafood",
       emoji: "🐟",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 0 },
-        { label: "Medium Tray", price: 0 },
-        { label: "Full Tray", price: 0 }
-      ]
+      variants: [{ label: "Small Tray", price: 0 }, { label: "Medium Tray", price: 0 }, { label: "Full Tray", price: 0 }]
     },
     {
       id: "sushi-baked",
@@ -2654,31 +2235,21 @@
       category: "Seafood",
       emoji: "🍣",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 35 },
-        { label: "Medium Tray", price: 65 },
-        { label: "Full Tray", price: 130 }
-      ]
+      variants: [{ label: "Small Tray", price: 35 }, { label: "Medium Tray", price: 65 }, { label: "Full Tray", price: 130 }]
     },
-
-    /* NOODLES CATEGORY */
     {
       id: "pancit",
       name: "Pancit",
       category: "Noodles",
       emoji: "🍜",
       photo: "",
-      proteins: [],
-      noodles: ["Bihon", "Miki Bihon", "Canton", "Palabok"],
+      optionFields: [
+        { fieldKind: "noodles", customLabel: "", choices: ["Bihon", "Miki Bihon", "Canton", "Palabok"] }
+      ],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 35 },
-        { label: "Medium Tray", price: 65 },
-        { label: "Full Tray", price: 130 }
-      ]
+      variants: [{ label: "Small Tray", price: 35 }, { label: "Medium Tray", price: 65 }, { label: "Full Tray", price: 130 }]
     },
     {
       id: "bihon",
@@ -2686,14 +2257,9 @@
       category: "Noodles",
       emoji: "🍜",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 33 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 33 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "miki-bihon",
@@ -2701,14 +2267,9 @@
       category: "Noodles",
       emoji: "🍜",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 35 },
-        { label: "Medium Tray", price: 65 },
-        { label: "Full Tray", price: 130 }
-      ]
+      variants: [{ label: "Small Tray", price: 35 }, { label: "Medium Tray", price: 65 }, { label: "Full Tray", price: 130 }]
     },
     {
       id: "canton",
@@ -2716,14 +2277,9 @@
       category: "Noodles",
       emoji: "🍜",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 33 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 33 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "sotanghon",
@@ -2731,14 +2287,9 @@
       category: "Noodles",
       emoji: "🍜",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 33 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 33 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "palabok",
@@ -2746,14 +2297,9 @@
       category: "Noodles",
       emoji: "🍝",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 35 },
-        { label: "Medium Tray", price: 65 },
-        { label: "Full Tray", price: 130 }
-      ]
+      variants: [{ label: "Small Tray", price: 35 }, { label: "Medium Tray", price: 65 }, { label: "Full Tray", price: 130 }]
     },
     {
       id: "spaghetti",
@@ -2761,14 +2307,9 @@
       category: "Noodles",
       emoji: "🍝",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 35 },
-        { label: "Medium Tray", price: 65 },
-        { label: "Full Tray", price: 130 }
-      ]
+      variants: [{ label: "Small Tray", price: 35 }, { label: "Medium Tray", price: 65 }, { label: "Full Tray", price: 130 }]
     },
     {
       id: "malabon",
@@ -2776,14 +2317,9 @@
       category: "Noodles",
       emoji: "🍝",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 35 },
-        { label: "Medium Tray", price: 65 },
-        { label: "Full Tray", price: 130 }
-      ]
+      variants: [{ label: "Small Tray", price: 35 }, { label: "Medium Tray", price: 65 }, { label: "Full Tray", price: 130 }]
     },
     {
       id: "chicken-macaroni",
@@ -2791,14 +2327,9 @@
       category: "Noodles",
       emoji: "🍝",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 33 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 33 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "carbonara",
@@ -2806,14 +2337,9 @@
       category: "Noodles",
       emoji: "🍝",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 33 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 33 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "udon-stir-fry",
@@ -2821,14 +2347,9 @@
       category: "Noodles",
       emoji: "🍜",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 35 },
-        { label: "Medium Tray", price: 65 },
-        { label: "Full Tray", price: 130 }
-      ]
+      variants: [{ label: "Small Tray", price: 35 }, { label: "Medium Tray", price: 65 }, { label: "Full Tray", price: 130 }]
     },
     {
       id: "yakisoba",
@@ -2836,14 +2357,9 @@
       category: "Noodles",
       emoji: "🍜",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 35 },
-        { label: "Medium Tray", price: 65 },
-        { label: "Full Tray", price: 130 }
-      ]
+      variants: [{ label: "Small Tray", price: 35 }, { label: "Medium Tray", price: 65 }, { label: "Full Tray", price: 130 }]
     },
     {
       id: "sopas",
@@ -2851,14 +2367,9 @@
       category: "Noodles",
       emoji: "🍲",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 30 },
-        { label: "Medium Tray", price: 55 },
-        { label: "Full Tray", price: 110 }
-      ]
+      variants: [{ label: "Small Tray", price: 30 }, { label: "Medium Tray", price: 55 }, { label: "Full Tray", price: 110 }]
     },
     {
       id: "misua",
@@ -2866,14 +2377,9 @@
       category: "Noodles",
       emoji: "🍲",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 30 },
-        { label: "Medium Tray", price: 55 },
-        { label: "Full Tray", price: 110 }
-      ]
+      variants: [{ label: "Small Tray", price: 30 }, { label: "Medium Tray", price: 55 }, { label: "Full Tray", price: 110 }]
     },
     {
       id: "chicken-lomi",
@@ -2881,14 +2387,9 @@
       category: "Noodles",
       emoji: "🍲",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 30 },
-        { label: "Medium Tray", price: 55 },
-        { label: "Full Tray", price: 110 }
-      ]
+      variants: [{ label: "Small Tray", price: 30 }, { label: "Medium Tray", price: 55 }, { label: "Full Tray", price: 110 }]
     },
     {
       id: "mami",
@@ -2896,14 +2397,9 @@
       category: "Noodles",
       emoji: "🍜",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 33 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 33 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "japchae",
@@ -2911,31 +2407,19 @@
       category: "Noodles",
       emoji: "🍜",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 35 },
-        { label: "Medium Tray", price: 65 },
-        { label: "Full Tray", price: 130 }
-      ]
+      variants: [{ label: "Small Tray", price: 35 }, { label: "Medium Tray", price: 65 }, { label: "Full Tray", price: 130 }]
     },
-
-    /* VEGETABLES CATEGORY */
     {
       id: "chop-suey",
       name: "Chopsuey",
       category: "Vegetables",
       emoji: "🥦",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 35 },
-        { label: "Medium Tray", price: 68 },
-        { label: "Full Tray", price: 135 }
-      ]
+      variants: [{ label: "Small Tray", price: 35 }, { label: "Medium Tray", price: 68 }, { label: "Full Tray", price: 135 }]
     },
     {
       id: "pinakbet",
@@ -2943,14 +2427,11 @@
       category: "Vegetables",
       emoji: "🍆",
       photo: "",
-      proteins: ["Gata", "Alamang", "Bagoong", "Ginisa"],
-      noodles: [],
+      optionFields: [
+        { fieldKind: "protein", customLabel: "", choices: ["Gata", "Alamang", "Bagoong", "Ginisa"] }
+      ],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "laing",
@@ -2958,14 +2439,9 @@
       category: "Vegetables",
       emoji: "🥬",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "ginataang-langka",
@@ -2973,14 +2449,9 @@
       category: "Vegetables",
       emoji: "🥥",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "ginataang-kalabasa-at-sitaw",
@@ -2988,14 +2459,9 @@
       category: "Vegetables",
       emoji: "🎃",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "ginataang-puso-ng-saging",
@@ -3003,14 +2469,9 @@
       category: "Vegetables",
       emoji: "🥬",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "adobong-sitaw",
@@ -3018,14 +2479,9 @@
       category: "Vegetables",
       emoji: "🫛",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 35 },
-        { label: "Medium Tray", price: 68 },
-        { label: "Full Tray", price: 135 }
-      ]
+      variants: [{ label: "Small Tray", price: 35 }, { label: "Medium Tray", price: 68 }, { label: "Full Tray", price: 135 }]
     },
     {
       id: "ampalaya-with-egg",
@@ -3033,14 +2489,9 @@
       category: "Vegetables",
       emoji: "🥒",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 33 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 33 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "ginisang-upo-chayote",
@@ -3048,14 +2499,9 @@
       category: "Vegetables",
       emoji: "🥒",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 33 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 33 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "ginisang-pechay-with-tofu",
@@ -3063,14 +2509,9 @@
       category: "Vegetables",
       emoji: "🥬",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 33 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 33 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "ginisang-monggo",
@@ -3078,14 +2519,9 @@
       category: "Vegetables",
       emoji: "🍲",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 33 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 33 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "vegetable-lumpia",
@@ -3093,12 +2529,9 @@
       category: "Vegetables",
       emoji: "🥟",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "Per Piece", price: 2 }
-      ]
+      variants: [{ label: "Per Piece", price: 2 }]
     },
     {
       id: "tortang-talong",
@@ -3106,12 +2539,9 @@
       category: "Vegetables",
       emoji: "🍆",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "Per Piece", price: 5 }
-      ]
+      variants: [{ label: "Per Piece", price: 5 }]
     },
     {
       id: "ginisang-repolyo",
@@ -3119,14 +2549,9 @@
       category: "Vegetables",
       emoji: "🥬",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 33 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 33 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "ginisang-togue-with-tofu",
@@ -3134,14 +2559,9 @@
       category: "Vegetables",
       emoji: "🌱",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 33 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 33 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "sizzling-tofu",
@@ -3149,14 +2569,9 @@
       category: "Vegetables",
       emoji: "🍳",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 35 },
-        { label: "Medium Tray", price: 65 },
-        { label: "Full Tray", price: 130 }
-      ]
+      variants: [{ label: "Small Tray", price: 35 }, { label: "Medium Tray", price: 65 }, { label: "Full Tray", price: 130 }]
     },
     {
       id: "binagoongang-talong",
@@ -3164,14 +2579,9 @@
       category: "Vegetables",
       emoji: "🍆",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 38 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 38 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "okoy",
@@ -3179,34 +2589,24 @@
       category: "Vegetables",
       emoji: "🥞",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "Per Piece", price: 5 }
-      ]
+      variants: [{ label: "Per Piece", price: 5 }]
     },
-
-    /* BBQ (GRILLED) CATEGORY */
     {
       id: "bbq-sticks",
       name: "BBQ Sticks",
       category: "BBQ",
       emoji: "🍢",
       photo: "",
-      proteins: ["Pork", "Chicken"],
-      noodles: [],
+      optionFields: [
+        { fieldKind: "protein", customLabel: "", choices: ["Pork", "Chicken"] }
+      ],
       portionType: "Pieces",
       variants: [
-        { label: "10 Pieces", price: 20 },
-        { label: "20 Pieces", price: 38 },
-        { label: "30 Pieces", price: 55 },
-        { label: "40 Pieces", price: 72 },
-        { label: "50 Pieces", price: 90 },
-        { label: "60 Pieces", price: 108 },
-        { label: "70 Pieces", price: 125 },
-        { label: "80 Pieces", price: 142 },
-        { label: "90 Pieces", price: 160 },
+        { label: "10 Pieces", price: 20 }, { label: "20 Pieces", price: 38 }, { label: "30 Pieces", price: 55 },
+        { label: "40 Pieces", price: 72 }, { label: "50 Pieces", price: 90 }, { label: "60 Pieces", price: 108 },
+        { label: "70 Pieces", price: 125 }, { label: "80 Pieces", price: 142 }, { label: "90 Pieces", price: 160 },
         { label: "100 Pieces", price: 175 }
       ]
     },
@@ -3216,12 +2616,11 @@
       category: "BBQ",
       emoji: "🍢",
       photo: "",
-      proteins: ["Pork", "Chicken"],
-      noodles: [],
+      optionFields: [
+        { fieldKind: "protein", customLabel: "", choices: ["Pork", "Chicken"] }
+      ],
       portionType: "Pieces",
-      variants: [
-        { label: "10 Pieces", price: 30 }
-      ]
+      variants: [{ label: "10 Pieces", price: 30 }]
     },
     {
       id: "grilled-tilapia-mp",
@@ -3229,12 +2628,9 @@
       category: "BBQ",
       emoji: "🐟",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "Per Piece", price: 0 }
-      ]
+      variants: [{ label: "Per Piece", price: 0 }]
     },
     {
       id: "grilled-pusit-mp",
@@ -3242,12 +2638,9 @@
       category: "BBQ",
       emoji: "🦑",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "Per Piece", price: 0 }
-      ]
+      variants: [{ label: "Per Piece", price: 0 }]
     },
     {
       id: "grilled-tulingan-mp",
@@ -3255,12 +2648,9 @@
       category: "BBQ",
       emoji: "🐟",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "Per Piece", price: 0 }
-      ]
+      variants: [{ label: "Per Piece", price: 0 }]
     },
     {
       id: "grilled-bangus-mp",
@@ -3268,12 +2658,9 @@
       category: "BBQ",
       emoji: "🐟",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "Per Piece", price: 0 }
-      ]
+      variants: [{ label: "Per Piece", price: 0 }]
     },
     {
       id: "grilled-pompano-mp",
@@ -3281,12 +2668,9 @@
       category: "BBQ",
       emoji: "🐟",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "Per Piece", price: 0 }
-      ]
+      variants: [{ label: "Per Piece", price: 0 }]
     },
     {
       id: "grilled-chicken-inasal",
@@ -3294,12 +2678,9 @@
       category: "BBQ",
       emoji: "🍗",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "Per Piece", price: 0 }
-      ]
+      variants: [{ label: "Per Piece", price: 0 }]
     },
     {
       id: "grilled-chicken-kalbi",
@@ -3307,14 +2688,9 @@
       category: "BBQ",
       emoji: "🍗",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 0 },
-        { label: "Medium Tray", price: 0 },
-        { label: "Full Tray", price: 0 }
-      ]
+      variants: [{ label: "Small Tray", price: 0 }, { label: "Medium Tray", price: 0 }, { label: "Full Tray", price: 0 }]
     },
     {
       id: "grilled-chicken-bulgogi",
@@ -3322,14 +2698,9 @@
       category: "BBQ",
       emoji: "🍗",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 0 },
-        { label: "Medium Tray", price: 0 },
-        { label: "Full Tray", price: 0 }
-      ]
+      variants: [{ label: "Small Tray", price: 0 }, { label: "Medium Tray", price: 0 }, { label: "Full Tray", price: 0 }]
     },
     {
       id: "grilled-liempo",
@@ -3337,12 +2708,9 @@
       category: "BBQ",
       emoji: "🥓",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "lbs",
-      variants: [
-        { label: "1 lb", price: 16 }
-      ]
+      variants: [{ label: "1 lb", price: 16 }]
     },
     {
       id: "grilled-hotdog",
@@ -3350,12 +2718,9 @@
       category: "BBQ",
       emoji: "🌭",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "4 Pieces", price: 5 }
-      ]
+      variants: [{ label: "4 Pieces", price: 5 }]
     },
     {
       id: "cebuchon",
@@ -3363,28 +2728,19 @@
       category: "BBQ",
       emoji: "🐖",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "lbs",
-      variants: [
-        { label: "Half Slab (6-7 lbs)", price: 75 },
-        { label: "Full Slab (12-13 lbs)", price: 140 }
-      ]
+      variants: [{ label: "Half Slab (6-7 lbs)", price: 75 }, { label: "Full Slab (12-13 lbs)", price: 140 }]
     },
-
-    /* STREET FOOD CATEGORY */
     {
       id: "fish-balls",
       name: "Fish Balls",
       category: "Street Food",
       emoji: "🍡",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "lbs",
-      variants: [
-        { label: "1 lb", price: 15 }
-      ]
+      variants: [{ label: "1 lb", price: 15 }]
     },
     {
       id: "kikiam",
@@ -3392,12 +2748,9 @@
       category: "Street Food",
       emoji: "🍢",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "lbs",
-      variants: [
-        { label: "1 lb", price: 15 }
-      ]
+      variants: [{ label: "1 lb", price: 15 }]
     },
     {
       id: "squid-balls",
@@ -3405,12 +2758,9 @@
       category: "Street Food",
       emoji: "🦑",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "1 Order / Pack", price: 15 }
-      ]
+      variants: [{ label: "1 Order / Pack", price: 15 }]
     },
     {
       id: "kwek-kwek",
@@ -3418,12 +2768,9 @@
       category: "Street Food",
       emoji: "🥚",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "40 Pieces", price: 30 }
-      ]
+      variants: [{ label: "40 Pieces", price: 30 }]
     },
     {
       id: "toknene",
@@ -3431,29 +2778,19 @@
       category: "Street Food",
       emoji: "🥚",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "20 Pieces", price: 30 }
-      ]
+      variants: [{ label: "20 Pieces", price: 30 }]
     },
-
-    /* RICE CATEGORY */
     {
       id: "steamed-rice",
       name: "Steamed Rice",
       category: "Rice",
       emoji: "🍚",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 13 },
-        { label: "Medium Tray", price: 25 },
-        { label: "Large Tray", price: 50 }
-      ]
+      variants: [{ label: "Small Tray", price: 13 }, { label: "Medium Tray", price: 25 }, { label: "Large Tray", price: 50 }]
     },
     {
       id: "garlic-fried-rice",
@@ -3461,14 +2798,9 @@
       category: "Rice",
       emoji: "🍚",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 15 },
-        { label: "Medium Tray", price: 30 },
-        { label: "Large Tray", price: 60 }
-      ]
+      variants: [{ label: "Small Tray", price: 15 }, { label: "Medium Tray", price: 30 }, { label: "Large Tray", price: 60 }]
     },
     {
       id: "luncheon-fried-rice",
@@ -3476,14 +2808,9 @@
       category: "Rice",
       emoji: "🍚",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 20 },
-        { label: "Medium Tray", price: 40 },
-        { label: "Large Tray", price: 80 }
-      ]
+      variants: [{ label: "Small Tray", price: 20 }, { label: "Medium Tray", price: 40 }, { label: "Large Tray", price: 80 }]
     },
     {
       id: "shrimp-fried-rice",
@@ -3491,14 +2818,9 @@
       category: "Rice",
       emoji: "🍤",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 25 },
-        { label: "Medium Tray", price: 45 },
-        { label: "Large Tray", price: 85 }
-      ]
+      variants: [{ label: "Small Tray", price: 25 }, { label: "Medium Tray", price: 45 }, { label: "Large Tray", price: 85 }]
     },
     {
       id: "musubi-fried-rice",
@@ -3506,49 +2828,34 @@
       category: "Rice",
       emoji: "🍙",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 25 },
-        { label: "Medium Tray", price: 45 },
-        { label: "Large Tray", price: 85 }
-      ]
+      variants: [{ label: "Small Tray", price: 25 }, { label: "Medium Tray", price: 45 }, { label: "Large Tray", price: 85 }]
     },
-
-    /* APPETIZER CATEGORY */
     {
       id: "lumpia",
       name: "Lumpia",
       category: "Appetizer",
       emoji: "🥟",
       photo: "",
-      proteins: ["Pork", "Chicken", "Beef"],
-      noodles: [],
+      optionFields: [
+        { fieldKind: "protein", customLabel: "", choices: ["Pork", "Chicken", "Beef"] }
+      ],
       portionType: "Pieces",
       variants: [
-        { label: "25 Pieces", price: 25 },
-        { label: "50 Pieces", price: 45 },
-        { label: "75 Pieces", price: 65 },
-        { label: "100 Pieces", price: 85 }
+        { label: "25 Pieces", price: 25 }, { label: "50 Pieces", price: 45 },
+        { label: "75 Pieces", price: 65 }, { label: "100 Pieces", price: 85 }
       ]
     },
-
-    /* DESSERT CATEGORY */
     {
       id: "cassava-cake",
       name: "Cassava Cake",
       category: "Dessert",
       emoji: "🍰",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 30 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 30 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "ube-cassava-yema",
@@ -3556,14 +2863,9 @@
       category: "Dessert",
       emoji: "🍠",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 30 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 30 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "biko",
@@ -3571,14 +2873,9 @@
       category: "Dessert",
       emoji: "🍮",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 30 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 30 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "ube-biko-latik",
@@ -3586,14 +2883,9 @@
       category: "Dessert",
       emoji: "🍠",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 30 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 30 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "ube-biko-yema",
@@ -3601,14 +2893,9 @@
       category: "Dessert",
       emoji: "🍠",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 30 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 30 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "float",
@@ -3616,14 +2903,11 @@
       category: "Dessert",
       emoji: "🍨",
       photo: "",
-      proteins: ["Mango", "Strawberry", "Avocado", "Peach"],
-      noodles: [],
+      optionFields: [
+        { fieldKind: "protein", customLabel: "", choices: ["Mango", "Strawberry", "Avocado", "Peach"] }
+      ],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 30 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 30 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "ginataang-bilo-bilo",
@@ -3631,14 +2915,9 @@
       category: "Dessert",
       emoji: "🥣",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 28 },
-        { label: "Medium Tray", price: 55 },
-        { label: "Full Tray", price: 110 }
-      ]
+      variants: [{ label: "Small Tray", price: 28 }, { label: "Medium Tray", price: 55 }, { label: "Full Tray", price: 110 }]
     },
     {
       id: "buko-pandan",
@@ -3646,14 +2925,9 @@
       category: "Dessert",
       emoji: "🥥",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 33 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 33 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "maja-blanca",
@@ -3661,14 +2935,11 @@
       category: "Dessert",
       emoji: "🥥",
       photo: "",
-      proteins: ["Cheese Topping", "Coconut Topping", "Latik Topping"],
-      noodles: [],
+      optionFields: [
+        { fieldKind: "protein", customLabel: "", choices: ["Cheese Topping", "Coconut Topping", "Latik Topping"] }
+      ],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 30 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 30 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "nilupak",
@@ -3676,14 +2947,9 @@
       category: "Dessert",
       emoji: "🍮",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 30 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 30 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "bibingkang-malagkit",
@@ -3691,14 +2957,9 @@
       category: "Dessert",
       emoji: "🍮",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 30 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 30 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "bibingkang-pasko",
@@ -3706,14 +2967,9 @@
       category: "Dessert",
       emoji: "🍰",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 20 },
-        { label: "Medium Tray", price: 40 },
-        { label: "Full Tray", price: 80 }
-      ]
+      variants: [{ label: "Small Tray", price: 20 }, { label: "Medium Tray", price: 40 }, { label: "Full Tray", price: 80 }]
     },
     {
       id: "puto",
@@ -3721,12 +2977,11 @@
       category: "Dessert",
       emoji: "🧁",
       photo: "",
-      proteins: ["Ube Cheese", "Pandan Cheese", "Plain Cheese"],
-      noodles: [],
+      optionFields: [
+        { fieldKind: "protein", customLabel: "", choices: ["Ube Cheese", "Pandan Cheese", "Plain Cheese"] }
+      ],
       portionType: "Pieces",
-      variants: [
-        { label: "30 Pieces", price: 30 }
-      ]
+      variants: [{ label: "30 Pieces", price: 30 }]
     },
     {
       id: "puto-assorted-flavor",
@@ -3734,12 +2989,9 @@
       category: "Dessert",
       emoji: "🧁",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "30 Pieces", price: 35 }
-      ]
+      variants: [{ label: "30 Pieces", price: 35 }]
     },
     {
       id: "banana-turon",
@@ -3747,12 +2999,9 @@
       category: "Dessert",
       emoji: "🍌",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "Per Piece", price: 2 }
-      ]
+      variants: [{ label: "Per Piece", price: 2 }]
     },
     {
       id: "ube-turon",
@@ -3760,12 +3009,9 @@
       category: "Dessert",
       emoji: "🍠",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "Per Piece", price: 1.5 }
-      ]
+      variants: [{ label: "Per Piece", price: 1.5 }]
     },
     {
       id: "pichi-pichi",
@@ -3773,12 +3019,11 @@
       category: "Dessert",
       emoji: "🍡",
       photo: "",
-      proteins: ["Original", "Pandan", "Ube"],
-      noodles: [],
+      optionFields: [
+        { fieldKind: "protein", customLabel: "", choices: ["Original", "Pandan", "Ube"] }
+      ],
       portionType: "Pieces",
-      variants: [
-        { label: "30 Pieces", price: 30 }
-      ]
+      variants: [{ label: "30 Pieces", price: 30 }]
     },
     {
       id: "pichi-assorted-flavor",
@@ -3786,12 +3031,9 @@
       category: "Dessert",
       emoji: "🍡",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "30 Pieces", price: 35 }
-      ]
+      variants: [{ label: "30 Pieces", price: 35 }]
     },
     {
       id: "kutsinta",
@@ -3799,12 +3041,9 @@
       category: "Dessert",
       emoji: "🍮",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "30 Pieces", price: 30 }
-      ]
+      variants: [{ label: "30 Pieces", price: 30 }]
     },
     {
       id: "leche-flan",
@@ -3812,14 +3051,9 @@
       category: "Dessert",
       emoji: "🍮",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 28 },
-        { label: "Medium Tray", price: 55 },
-        { label: "Full Tray", price: 110 }
-      ]
+      variants: [{ label: "Small Tray", price: 28 }, { label: "Medium Tray", price: 55 }, { label: "Full Tray", price: 110 }]
     },
     {
       id: "sapin-sapin-minis",
@@ -3827,12 +3061,9 @@
       category: "Dessert",
       emoji: "🍰",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "30 Pieces", price: 38 }
-      ]
+      variants: [{ label: "30 Pieces", price: 38 }]
     },
     {
       id: "sapin-sapin-tray",
@@ -3840,12 +3071,9 @@
       category: "Dessert",
       emoji: "🍰",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Single Tray", price: 30 }
-      ]
+      variants: [{ label: "Single Tray", price: 30 }]
     },
     {
       id: "monggo-sapin-tray",
@@ -3853,12 +3081,9 @@
       category: "Dessert",
       emoji: "🍰",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Single Tray", price: 33 }
-      ]
+      variants: [{ label: "Single Tray", price: 33 }]
     },
     {
       id: "ube-kalamay-8x8",
@@ -3866,12 +3091,9 @@
       category: "Dessert",
       emoji: "🍠",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "8x8 Tray", price: 28 }
-      ]
+      variants: [{ label: "8x8 Tray", price: 28 }]
     },
     {
       id: "palitaw",
@@ -3879,12 +3101,9 @@
       category: "Dessert",
       emoji: "🍡",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "25 Pieces", price: 30 }
-      ]
+      variants: [{ label: "25 Pieces", price: 30 }]
     },
     {
       id: "fruit-salad",
@@ -3892,14 +3111,9 @@
       category: "Dessert",
       emoji: "🥗",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 35 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 35 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "ube-halaya",
@@ -3907,14 +3121,9 @@
       category: "Dessert",
       emoji: "🍠",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 30 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 30 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "buko-salad",
@@ -3922,14 +3131,9 @@
       category: "Dessert",
       emoji: "🥥",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 35 },
-        { label: "Medium Tray", price: 70 },
-        { label: "Full Tray", price: 140 }
-      ]
+      variants: [{ label: "Small Tray", price: 35 }, { label: "Medium Tray", price: 70 }, { label: "Full Tray", price: 140 }]
     },
     {
       id: "espasol",
@@ -3937,14 +3141,9 @@
       category: "Dessert",
       emoji: "🍡",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 30 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 30 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "mango-sago",
@@ -3952,14 +3151,9 @@
       category: "Dessert",
       emoji: "🥭",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 33 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 33 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "sweet-macaroni-salad",
@@ -3967,14 +3161,9 @@
       category: "Dessert",
       emoji: "🥗",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 33 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 33 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "coffee-jelly",
@@ -3982,14 +3171,9 @@
       category: "Dessert",
       emoji: "☕",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 30 },
-        { label: "Medium Tray", price: 60 },
-        { label: "Full Tray", price: 120 }
-      ]
+      variants: [{ label: "Small Tray", price: 30 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     },
     {
       id: "egg-tart",
@@ -3997,12 +3181,9 @@
       category: "Dessert",
       emoji: "🥧",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "12 Pieces", price: 35 }
-      ]
+      variants: [{ label: "12 Pieces", price: 35 }]
     },
     {
       id: "ube-tart",
@@ -4010,12 +3191,9 @@
       category: "Dessert",
       emoji: "🥧",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "12 Pieces", price: 38 }
-      ]
+      variants: [{ label: "12 Pieces", price: 38 }]
     },
     {
       id: "banana-bread",
@@ -4023,12 +3201,9 @@
       category: "Dessert",
       emoji: "🍞",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "Per Loaf", price: 15 }
-      ]
+      variants: [{ label: "Per Loaf", price: 15 }]
     },
     {
       id: "red-bean-sesame-balls",
@@ -4036,12 +3211,9 @@
       category: "Dessert",
       emoji: "🍡",
       photo: "",
-      proteins: [],
-      noodles: [],
+      optionFields: [],
       portionType: "Pieces",
-      variants: [
-        { label: "20 Pieces", price: 15 }
-      ]
+      variants: [{ label: "20 Pieces", price: 15 }]
     }
   ];
 
@@ -4070,12 +3242,46 @@
     return "Trays";
   }
 
+  function buildOptionFieldsFromLegacy(item) {
+    if (Array.isArray(item.optionFields)) {
+      return item.optionFields.map(f => {
+        const kind = ["protein", "noodles", "custom"].includes(f.fieldKind) ? f.fieldKind : "protein";
+        return {
+          fieldKind: kind,
+          customLabel: kind === "custom" ? String(f.customLabel || "").trim() : "",
+          choices: Array.isArray(f.choices) ? f.choices.map(c => String(c)).filter(Boolean) : []
+        };
+      });
+    }
+    const fields = [];
+    if (Array.isArray(item.proteins) && item.proteins.length > 0) {
+      fields.push({ fieldKind: "protein", customLabel: "", choices: [...item.proteins] });
+    }
+    if (Array.isArray(item.noodles) && item.noodles.length > 0) {
+      fields.push({ fieldKind: "noodles", customLabel: "", choices: [...item.noodles] });
+    }
+    return fields;
+  }
+
+  function getOptionFieldTitle(field) {
+    if (!field) return "Option";
+    if (field.fieldKind === "protein") return "Protein";
+    if (field.fieldKind === "noodles") return "Noodles";
+    return (field.customLabel || "").trim() || "Custom Option";
+  }
+
+  function getPresetChoicesForKind(kind) {
+    if (kind === "protein") return STANDARD_PROTEINS;
+    if (kind === "noodles") return STANDARD_NOODLES;
+    return [];
+  }
+
   function loadMenu() {
     const saved = JSON.parse(localStorage.getItem("pos_menu"));
     if (!saved || !Array.isArray(saved) || saved.length === 0) {
       const initial = JSON.parse(JSON.stringify(DEFAULT_MENU));
       localStorage.setItem("pos_menu", JSON.stringify(initial));
-      localStorage.setItem("pos_menu_schema", "5");
+      localStorage.setItem("pos_menu_schema", "6");
       return initial;
     }
 
@@ -4086,7 +3292,6 @@
       const oldPhotoMap = new Map(saved.map(i => [i.id, i.photo || ""]));
       const oldPancitPhoto = oldPhotoMap.get("pancit-bihon") || oldPhotoMap.get("bihon") || "";
       const existingIds = new Set(saved.map(i => i.id));
-
       workingList = saved.filter(i => i.id !== "pancit-bihon");
 
       DEFAULT_MENU.forEach(defItem => {
@@ -4103,8 +3308,6 @@
           workingList.push(freshCopy);
         }
       });
-
-      localStorage.setItem("pos_menu_schema", "5");
     }
 
     const normalized = workingList.map(item => ({
@@ -4113,8 +3316,7 @@
       category: normalizeCategory(item.category, "Main"),
       emoji: item.emoji || "🍽️",
       photo: item.photo || "",
-      proteins: Array.isArray(item.proteins) ? item.proteins : [],
-      noodles: Array.isArray(item.noodles) ? item.noodles : [],
+      optionFields: buildOptionFieldsFromLegacy(item),
       portionType: normalizePortionType(item.portionType || item.type, item.variants),
       variants: Array.isArray(item.variants) && item.variants.length > 0
         ? item.variants.map(v => ({ label: String(v.label), price: Math.max(0, Number(v.price) || 0) }))
@@ -4122,6 +3324,7 @@
     }));
 
     localStorage.setItem("pos_menu", JSON.stringify(normalized));
+    localStorage.setItem("pos_menu_schema", "6");
     return normalized;
   }
 
@@ -4147,8 +3350,8 @@
   let activeCategoryFilter = "ALL";
   let orderStatusFilter = "OPEN";
   let selectedVariantIdx = 0;
-  let selectedProteinIdx = 0;
-  let selectedNoodleIdx = 0;
+  let modalSelectedFieldChoices = [];
+  let modalCustomChoiceInputs = [];
   let orderType = "Pickup";
   let isUber = "No";
   let hasGateCode = "No";
@@ -4158,8 +3361,7 @@
   let customHasRequest = "No";
   let salesTimeframe = "day";
   let editingTxnId = null;
-  let newDishSelectedProteins = new Set();
-  let newDishSelectedNoodles = new Set();
+  let newDishOptionFields = [];
 
   function saveMenuAndRefresh() {
     localStorage.setItem("pos_menu", JSON.stringify(menu));
@@ -4309,17 +3511,22 @@
     });
   }
 
+  function getItemOptionHints(item) {
+    if (!Array.isArray(item.optionFields) || item.optionFields.length === 0) return "";
+    const parts = item.optionFields
+      .map(f => {
+        const label = getOptionFieldTitle(f);
+        const vals = (f.choices || []).join("/");
+        return vals ? `${label}: ${vals}` : label;
+      })
+      .filter(Boolean);
+    return parts.length ? ` • ${parts.join(" • ")}` : "";
+  }
+
   function createMenuCardElement(item, globalIndex) {
     const prices = item.variants.map(v => Number(v.price) || 0);
     const minPrice = prices.length ? Math.min(...prices) : 0;
-    const optionHints = [];
-    if (Array.isArray(item.proteins) && item.proteins.length) {
-      optionHints.push(item.proteins.join("/"));
-    }
-    if (Array.isArray(item.noodles) && item.noodles.length) {
-      optionHints.push(item.noodles.join("/"));
-    }
-    const hintSuffix = optionHints.length ? ` • ${optionHints.join(" • ")}` : "";
+    const hintSuffix = getItemOptionHints(item);
     const catLabel = normalizeCategory(item.category);
     const priceDisplay = minPrice === 0 ? "M/P ($0.00)" : `From $${minPrice.toFixed(2)}`;
     const card = document.createElement("div");
@@ -4346,13 +3553,14 @@
 
     const matchesSearch = (item) => {
       if (!searchQ) return true;
-      const pText = (item.proteins || []).join(" ").toLowerCase();
-      const nText = (item.noodles || []).join(" ").toLowerCase();
+      const optText = (item.optionFields || [])
+        .map(f => `${getOptionFieldTitle(f)} ${(f.choices || []).join(" ")}`)
+        .join(" ")
+        .toLowerCase();
       return (
         item.name.toLowerCase().includes(searchQ) ||
         normalizeCategory(item.category).toLowerCase().includes(searchQ) ||
-        pText.includes(searchQ) ||
-        nText.includes(searchQ)
+        optText.includes(searchQ)
       );
     };
 
@@ -4491,59 +3699,81 @@
     }
   }
 
+  /* ================= REGISTER ITEM MODAL (DYNAMIC OPTION FIELDS) ================= */
   function openItemModal(index) {
     activeItem = menu[index];
     selectedVariantIdx = 0;
-    selectedProteinIdx = 0;
-    selectedNoodleIdx = 0;
+    const fields = Array.isArray(activeItem.optionFields) ? activeItem.optionFields : [];
+    modalSelectedFieldChoices = fields.map(f => (f.choices && f.choices.length > 0 ? f.choices[0] : ""));
+    modalCustomChoiceInputs = fields.map(() => "");
+
     document.getElementById("modal-item-name").textContent = activeItem.name;
     const pType = normalizePortionType(activeItem.portionType, activeItem.variants);
     const labelMap = { Trays: "Tray Size", Pieces: "Piece Count", lbs: "Weight (lbs)" };
     document.getElementById("modal-variant-label").textContent = `Select ${labelMap[pType] || "Portion"}`;
     document.getElementById("modal-qty").value = 1;
     setModalHasRequest("No");
-    renderProteinPills();
-    renderNoodlePills();
+    renderModalDynamicOptionFields();
     renderVariantPills();
     document.getElementById("item-modal").classList.add("open");
   }
 
-  function renderProteinPills() {
-    const group = document.getElementById("modal-protein-group");
-    const container = document.getElementById("modal-proteins");
-    if (!activeItem.proteins || activeItem.proteins.length === 0) {
-      group.style.display = "none";
+  function renderModalDynamicOptionFields() {
+    const container = document.getElementById("modal-dynamic-option-fields");
+    const fields = Array.isArray(activeItem.optionFields) ? activeItem.optionFields : [];
+    if (fields.length === 0) {
       container.innerHTML = "";
       return;
     }
-    group.style.display = "block";
+
     container.innerHTML = "";
-    activeItem.proteins.forEach((p, idx) => {
-      const pill = document.createElement("div");
-      pill.className = "pill" + (idx === selectedProteinIdx ? " selected" : "");
-      pill.onclick = () => { selectedProteinIdx = idx; renderProteinPills(); };
-      pill.textContent = p;
-      container.appendChild(pill);
+    fields.forEach((field, fIdx) => {
+      const label = getOptionFieldTitle(field);
+      const choices = Array.isArray(field.choices) ? field.choices : [];
+      const currentSelected = modalSelectedFieldChoices[fIdx] || "";
+      const customVal = modalCustomChoiceInputs[fIdx] || "";
+
+      const group = document.createElement("div");
+      group.className = "form-group";
+
+      let pillsHtml = "";
+      if (choices.length > 0) {
+        pillsHtml = `<div class="choice-pills" style="margin-bottom:6px;">` +
+          choices.map(c => {
+            const isSel = customVal.trim() === "" && currentSelected === c;
+            return `<div class="pill ${isSel ? "selected" : ""}" onclick="selectModalFieldChoice(${fIdx}, '${c.replace(/'/g, "\\'")}')">${c}</div>`;
+          }).join("") +
+          `</div>`;
+      }
+
+      group.innerHTML = `
+        <label>${label}</label>
+        ${pillsHtml}
+        <input type="text" value="${customVal.replace(/"/g, "&quot;")}"
+          placeholder="Or type custom ${label.toLowerCase()}..."
+          style="padding:7px 8px; font-size:0.84rem;"
+          oninput="updateModalCustomChoice(${fIdx}, this.value)" />
+      `;
+      container.appendChild(group);
     });
   }
 
-  function renderNoodlePills() {
-    const group = document.getElementById("modal-noodle-group");
-    const container = document.getElementById("modal-noodles");
-    if (!activeItem.noodles || activeItem.noodles.length === 0) {
-      group.style.display = "none";
-      container.innerHTML = "";
-      return;
+  function selectModalFieldChoice(fIdx, choice) {
+    modalCustomChoiceInputs[fIdx] = "";
+    modalSelectedFieldChoices[fIdx] = choice;
+    renderModalDynamicOptionFields();
+  }
+
+  function updateModalCustomChoice(fIdx, val) {
+    modalCustomChoiceInputs[fIdx] = val;
+    const pillsWrap = document.getElementById("modal-dynamic-option-fields")?.children[fIdx]?.querySelector(".choice-pills");
+    if (pillsWrap) {
+      const fieldChoices = activeItem.optionFields[fIdx]?.choices || [];
+      Array.from(pillsWrap.children).forEach((pillEl, idx) => {
+        const isSel = val.trim() === "" && modalSelectedFieldChoices[fIdx] === fieldChoices[idx];
+        pillEl.classList.toggle("selected", isSel);
+      });
     }
-    group.style.display = "block";
-    container.innerHTML = "";
-    activeItem.noodles.forEach((n, idx) => {
-      const pill = document.createElement("div");
-      pill.className = "pill" + (idx === selectedNoodleIdx ? " selected" : "");
-      pill.onclick = () => { selectedNoodleIdx = idx; renderNoodlePills(); };
-      pill.textContent = n;
-      container.appendChild(pill);
-    });
   }
 
   function renderVariantPills() {
@@ -4561,12 +3791,22 @@
 
   function confirmAddItem() {
     const variant = activeItem.variants[selectedVariantIdx];
-    const protein = (activeItem.proteins && activeItem.proteins.length > 0)
-      ? activeItem.proteins[selectedProteinIdx]
-      : "";
-    const noodle = (activeItem.noodles && activeItem.noodles.length > 0)
-      ? activeItem.noodles[selectedNoodleIdx]
-      : "";
+    const fields = Array.isArray(activeItem.optionFields) ? activeItem.optionFields : [];
+
+    const chosenOptions = [];
+    fields.forEach((field, fIdx) => {
+      const label = getOptionFieldTitle(field);
+      const customTyped = (modalCustomChoiceInputs[fIdx] || "").trim();
+      const picked = customTyped || (modalSelectedFieldChoices[fIdx] || "").trim();
+      if (picked) {
+        chosenOptions.push({
+          fieldKind: field.fieldKind,
+          label,
+          value: picked
+        });
+      }
+    });
+
     const qty = Math.max(1, parseInt(document.getElementById("modal-qty").value) || 1);
     const note = modalHasRequest === "Yes" ? document.getElementById("modal-note").value.trim() : "";
     const extraCharge = modalHasRequest === "Yes"
@@ -4576,8 +3816,7 @@
     cart.push({
       name: activeItem.name,
       category: normalizeCategory(activeItem.category),
-      protein,
-      noodle,
+      selectedOptions: chosenOptions,
       variant: variant.label,
       price: Number(variant.price),
       qty,
@@ -4610,8 +3849,7 @@
     cart.push({
       name,
       category: "Extras",
-      protein: "",
-      noodle: "",
+      selectedOptions: [],
       variant: "Custom",
       price,
       qty,
@@ -4625,8 +3863,14 @@
 
   function formatItemOptionLabel(item) {
     const parts = [];
-    if (item.protein) parts.push(item.protein);
-    if (item.noodle) parts.push(item.noodle);
+    if (Array.isArray(item.selectedOptions) && item.selectedOptions.length > 0) {
+      item.selectedOptions.forEach(o => {
+        if (o && o.value) parts.push(o.value);
+      });
+    } else {
+      if (item.protein) parts.push(item.protein);
+      if (item.noodle) parts.push(item.noodle);
+    }
     if (item.variant) parts.push(item.variant);
     return parts.join(" • ");
   }
@@ -5082,7 +4326,7 @@
       if (filter === "Prepaid" && t.isPrepaid !== "Yes") return false;
 
       if (!query) return true;
-      const itemsText = t.items.map(i => `${i.name} ${i.protein || ""} ${i.noodle || ""} ${i.variant} ${i.note || ""}`).join(" ").toLowerCase();
+      const itemsText = t.items.map(i => `${i.name} ${formatItemOptionLabel(i)} ${i.note || ""}`).join(" ").toLowerCase();
       const addrText = t.deliveryAddress ? formatAddressLines(t.deliveryAddress).join(" ").toLowerCase() : "";
       const specText = (t.specialInstructions || "").toLowerCase();
       const prepText = t.isPrepaid === "Yes" ? `prepaid ${t.prepaidType || ""}`.toLowerCase() : "";
@@ -5217,11 +4461,7 @@
       document.getElementById("tf-" + id).classList.toggle("active", id === tf);
     });
     const labels = {
-      day: "Day to Day",
-      week: "Week to Week",
-      month: "Month to Month",
-      year: "Year to Year",
-      all: "All Time"
+      day: "Day to Day", week: "Week to Week", month: "Month to Month", year: "Year to Year", all: "All Time"
     };
     document.getElementById("sales-scope-label").textContent = labels[tf];
     populatePeriodDropdown();
@@ -5262,30 +4502,16 @@
     const periodStats = new Map();
     const nowBucket = getPeriodBucket(new Date(), salesTimeframe);
     periodStats.set(nowBucket.key, {
-      key: nowBucket.key,
-      label: nowBucket.label,
-      sortKey: nowBucket.sortKey,
-      revenue: 0,
-      orders: 0,
-      itemsCount: 0,
-      pickup: 0,
-      delivery: 0,
-      uber: 0
+      key: nowBucket.key, label: nowBucket.label, sortKey: nowBucket.sortKey,
+      revenue: 0, orders: 0, itemsCount: 0, pickup: 0, delivery: 0, uber: 0
     });
 
     transactions.forEach(t => {
       const b = getPeriodBucket(getTxnDateObj(t), salesTimeframe);
       if (!periodStats.has(b.key)) {
         periodStats.set(b.key, {
-          key: b.key,
-          label: b.label,
-          sortKey: b.sortKey,
-          revenue: 0,
-          orders: 0,
-          itemsCount: 0,
-          pickup: 0,
-          delivery: 0,
-          uber: 0
+          key: b.key, label: b.label, sortKey: b.sortKey,
+          revenue: 0, orders: 0, itemsCount: 0, pickup: 0, delivery: 0, uber: 0
         });
       }
       const stat = periodStats.get(b.key);
@@ -5301,12 +4527,7 @@
       return getPeriodBucket(getTxnDateObj(t), salesTimeframe).key === selectedKey;
     });
 
-    let totalRev = 0;
-    let totalItems = 0;
-    let pickupCount = 0;
-    let deliveryCount = 0;
-    let uberCount = 0;
-
+    let totalRev = 0, totalItems = 0, pickupCount = 0, deliveryCount = 0, uberCount = 0;
     const dishMap = new Map();
 
     scopedTxns.forEach(t => {
@@ -5321,12 +4542,7 @@
 
         const dishKey = item.name.trim();
         if (!dishMap.has(dishKey)) {
-          dishMap.set(dishKey, {
-            name: dishKey,
-            totalQty: 0,
-            totalRev: 0,
-            variants: {}
-          });
+          dishMap.set(dishKey, { name: dishKey, totalQty: 0, totalRev: 0, variants: {} });
         }
         const dEntry = dishMap.get(dishKey);
         dEntry.totalQty += qty;
@@ -5381,11 +4597,8 @@
     }
 
     const periodTitleMap = {
-      day: "Day-by-Day Sales History",
-      week: "Week-by-Week Sales History",
-      month: "Month-by-Month Sales History",
-      year: "Year-by-Year Sales History",
-      all: "All-Time Summary"
+      day: "Day-by-Day Sales History", week: "Week-by-Week Sales History",
+      month: "Month-by-Month Sales History", year: "Year-by-Year Sales History", all: "All-Time Summary"
     };
     document.getElementById("period-breakdown-title").textContent = periodTitleMap[salesTimeframe];
 
@@ -5485,7 +4698,7 @@
 
   function exportBackup() {
     const payload = {
-      version: 17,
+      version: 18,
       exportedAt: new Date().toISOString(),
       settings,
       menu,
@@ -5516,7 +4729,7 @@
           throw new Error("Invalid backup file format.");
         }
         localStorage.setItem("pos_menu", JSON.stringify(data.menu));
-        localStorage.setItem("pos_menu_schema", "5");
+        localStorage.setItem("pos_menu_schema", "6");
         menu = loadMenu();
         if (data.settings && typeof data.settings === "object") {
           settings = {
@@ -5548,56 +4761,139 @@
     reader.readAsText(file);
   }
 
-  /* ================= MENU ITEMS EDITOR ================= */
+  /* ================= DYNAMIC OPTION FIELDS BUILDER (SHARED FOR NEW & EXISTING ITEMS) ================= */
+  function renderOptionFieldBlockHtml(field, onKindChangeExpr, onCustomLabelInputExpr, onRemoveFieldExpr, onRemoveChoiceExpr, onSelectPresetExpr, onAddCustomChoiceExpr, presetSelectId, customChoiceInputId) {
+    const kind = field.fieldKind || "protein";
+    const choices = Array.isArray(field.choices) ? field.choices : [];
+    const presets = getPresetChoicesForKind(kind).filter(p => !choices.includes(p));
+
+    const tagsHtml = choices.length > 0
+      ? choices.map((c, cIdx) => `
+          <span class="option-tag">
+            ${c}
+            <button type="button" title="Remove option" onclick="${onRemoveChoiceExpr(cIdx)}">×</button>
+          </span>
+        `).join("")
+      : `<span style="font-size:0.74rem; color:var(--muted);">No choices added yet.</span>`;
+
+    const customLabelInputHtml = kind === "custom"
+      ? `<input type="text" value="${(field.customLabel || "").replace(/"/g, "&quot;")}"
+          placeholder="Custom field label (e.g., Spice Level, Sauce)"
+          style="padding:6px 8px; font-size:0.8rem; margin-bottom:6px;"
+          oninput="${onCustomLabelInputExpr}" />`
+      : "";
+
+    const presetRowHtml = presets.length > 0
+      ? `<div style="display:flex; gap:6px; margin-bottom:6px;">
+          <select id="${presetSelectId}" style="padding:5px 8px; font-size:0.8rem;">
+            ${presets.map(p => `<option value="${p}">${p}</option>`).join("")}
+          </select>
+          <button type="button" class="btn-mini" style="white-space:nowrap;" onclick="${onSelectPresetExpr}">+ Preset</button>
+        </div>`
+      : "";
+
+    return `
+      <div class="option-field-block">
+        <div class="option-field-header">
+          <select style="padding:6px 8px; font-size:0.82rem; font-weight:600;" onchange="${onKindChangeExpr}">
+            <option value="protein" ${kind === "protein" ? "selected" : ""}>Field Type: Protein</option>
+            <option value="noodles" ${kind === "noodles" ? "selected" : ""}>Field Type: Noodles</option>
+            <option value="custom" ${kind === "custom" ? "selected" : ""}>Field Type: Custom Label</option>
+          </select>
+          <button type="button" class="btn-mini del" style="margin-left:0;" onclick="${onRemoveFieldExpr}">Remove Field</button>
+        </div>
+        ${customLabelInputHtml}
+        <div class="option-tag-list">${tagsHtml}</div>
+        ${presetRowHtml}
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="${customChoiceInputId}" placeholder="Add choice (e.g., Mild, Extra Garlic)..."
+            style="padding:5px 8px; font-size:0.8rem;"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();${onAddCustomChoiceExpr};}" />
+          <button type="button" class="btn-mini print" style="white-space:nowrap; padding:5px 9px;" onclick="${onAddCustomChoiceExpr}">+ Add</button>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ================= NEW MENU ITEM MODAL ================= */
   function openNewMenuItemModal() {
     document.getElementById("new-dish-name").value = "";
     document.getElementById("new-dish-emoji").value = "🍽️";
     const catSelect = document.getElementById("new-dish-category");
     catSelect.innerHTML = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
     document.getElementById("new-dish-portion-type").value = "Trays";
-    newDishSelectedProteins = new Set();
-    newDishSelectedNoodles = new Set();
-    renderNewDishProteinPills();
-    renderNewDishNoodlePills();
+    newDishOptionFields = [];
+    renderNewDishOptionFields();
     document.getElementById("new-menu-item-modal").classList.add("open");
   }
 
-  function renderNewDishProteinPills() {
-    const container = document.getElementById("new-dish-proteins");
+  function addNewDishOptionField() {
+    newDishOptionFields.push({ fieldKind: "protein", customLabel: "", choices: [] });
+    renderNewDishOptionFields();
+  }
+
+  function renderNewDishOptionFields() {
+    const container = document.getElementById("new-dish-option-fields");
+    if (newDishOptionFields.length === 0) {
+      container.innerHTML = `<div style="font-size:0.75rem; color:var(--muted); margin-top:6px;">No option fields added (tap "+ Add Field" if needed).</div>`;
+      return;
+    }
+
     container.innerHTML = "";
-    STANDARD_PROTEINS.forEach(p => {
-      const pill = document.createElement("div");
-      pill.className = "pill" + (newDishSelectedProteins.has(p) ? " selected" : "");
-      pill.textContent = p;
-      pill.onclick = () => {
-        if (newDishSelectedProteins.has(p)) {
-          newDishSelectedProteins.delete(p);
-        } else {
-          newDishSelectedProteins.add(p);
-        }
-        renderNewDishProteinPills();
-      };
-      container.appendChild(pill);
+    newDishOptionFields.forEach((field, fIdx) => {
+      const html = renderOptionFieldBlockHtml(
+        field,
+        `changeNewDishFieldKind(${fIdx}, this.value)`,
+        `updateNewDishFieldCustomLabel(${fIdx}, this.value)`,
+        `removeNewDishOptionField(${fIdx})`,
+        (cIdx) => `removeNewDishFieldChoice(${fIdx}, ${cIdx})`,
+        `addNewDishPresetChoice(${fIdx})`,
+        `addNewDishCustomChoice(${fIdx})`,
+        `new-dish-preset-${fIdx}`,
+        `new-dish-custom-choice-${fIdx}`
+      );
+      container.insertAdjacentHTML("beforeend", html);
     });
   }
 
-  function renderNewDishNoodlePills() {
-    const container = document.getElementById("new-dish-noodles");
-    container.innerHTML = "";
-    STANDARD_NOODLES.forEach(n => {
-      const pill = document.createElement("div");
-      pill.className = "pill" + (newDishSelectedNoodles.has(n) ? " selected" : "");
-      pill.textContent = n;
-      pill.onclick = () => {
-        if (newDishSelectedNoodles.has(n)) {
-          newDishSelectedNoodles.delete(n);
-        } else {
-          newDishSelectedNoodles.add(n);
-        }
-        renderNewDishNoodlePills();
-      };
-      container.appendChild(pill);
-    });
+  function changeNewDishFieldKind(fIdx, newKind) {
+    newDishOptionFields[fIdx].fieldKind = newKind;
+    if (newKind !== "custom") newDishOptionFields[fIdx].customLabel = "";
+    renderNewDishOptionFields();
+  }
+
+  function updateNewDishFieldCustomLabel(fIdx, val) {
+    newDishOptionFields[fIdx].customLabel = val;
+  }
+
+  function removeNewDishOptionField(fIdx) {
+    newDishOptionFields.splice(fIdx, 1);
+    renderNewDishOptionFields();
+  }
+
+  function removeNewDishFieldChoice(fIdx, cIdx) {
+    newDishOptionFields[fIdx].choices.splice(cIdx, 1);
+    renderNewDishOptionFields();
+  }
+
+  function addNewDishPresetChoice(fIdx) {
+    const sel = document.getElementById(`new-dish-preset-${fIdx}`);
+    if (!sel || !sel.value) return;
+    if (!newDishOptionFields[fIdx].choices.includes(sel.value)) {
+      newDishOptionFields[fIdx].choices.push(sel.value);
+      renderNewDishOptionFields();
+    }
+  }
+
+  function addNewDishCustomChoice(fIdx) {
+    const inp = document.getElementById(`new-dish-custom-choice-${fIdx}`);
+    if (!inp) return;
+    const val = inp.value.trim();
+    if (!val) return;
+    if (!newDishOptionFields[fIdx].choices.includes(val)) {
+      newDishOptionFields[fIdx].choices.push(val);
+      renderNewDishOptionFields();
+    }
   }
 
   function confirmNewMenuItem() {
@@ -5608,14 +4904,21 @@
     const portionType = document.getElementById("new-dish-portion-type").value;
     const starterVariants = JSON.parse(JSON.stringify(NEW_PORTION_DEFAULTS[portionType] || NEW_PORTION_DEFAULTS.Trays));
 
+    const cleanedFields = newDishOptionFields
+      .map(f => ({
+        fieldKind: f.fieldKind,
+        customLabel: f.fieldKind === "custom" ? (f.customLabel || "").trim() : "",
+        choices: (f.choices || []).map(c => String(c).trim()).filter(Boolean)
+      }))
+      .filter(f => f.choices.length > 0 || f.fieldKind === "custom");
+
     menu.push({
       id: "dish-" + Date.now(),
       name,
       category,
       emoji,
       photo: "",
-      proteins: Array.from(newDishSelectedProteins),
-      noodles: Array.from(newDishSelectedNoodles),
+      optionFields: cleanedFields,
       portionType,
       variants: starterVariants
     });
@@ -5624,6 +4927,7 @@
     saveMenuAndRefresh();
   }
 
+  /* ================= MENU ITEMS EDITOR ================= */
   function populateEditorCategoryFilter() {
     const sel = document.getElementById("editor-cat-filter");
     if (!sel) return;
@@ -5660,31 +4964,20 @@
         `<option value="${pt}" ${pt === currentPortionType ? "selected" : ""}>${pt}</option>`
       ).join("");
 
-      const proteins = Array.isArray(item.proteins) ? item.proteins : [];
-      const proteinTagsHtml = proteins.length > 0
-        ? proteins.map((p, pIdx) => `
-            <span class="protein-tag">
-              ${p}
-              <button type="button" title="Remove option" onclick="removeItemProtein(${mIdx}, ${pIdx})">×</button>
-            </span>
-          `).join("")
-        : `<span style="font-size:0.75rem; color:var(--muted);">None (no option prompt)</span>`;
-
-      const availableProteins = STANDARD_PROTEINS.filter(p => !proteins.includes(p));
-      const proteinSelectOptions = availableProteins.map(p => `<option value="${p}">${p}</option>`).join("");
-
-      const noodles = Array.isArray(item.noodles) ? item.noodles : [];
-      const noodleTagsHtml = noodles.length > 0
-        ? noodles.map((n, nIdx) => `
-            <span class="noodle-tag">
-              ${n}
-              <button type="button" title="Remove noodle" onclick="removeItemNoodle(${mIdx}, ${nIdx})">×</button>
-            </span>
-          `).join("")
-        : `<span style="font-size:0.75rem; color:var(--muted);">None (no noodles prompt)</span>`;
-
-      const availableNoodles = STANDARD_NOODLES.filter(n => !noodles.includes(n));
-      const noodleSelectOptions = availableNoodles.map(n => `<option value="${n}">${n}</option>`).join("");
+      const optionFields = Array.isArray(item.optionFields) ? item.optionFields : [];
+      const optionFieldsBlocksHtml = optionFields.length > 0
+        ? optionFields.map((field, fIdx) => renderOptionFieldBlockHtml(
+            field,
+            `changeItemFieldKind(${mIdx}, ${fIdx}, this.value)`,
+            `updateItemFieldCustomLabel(${mIdx}, ${fIdx}, this.value)`,
+            `removeItemOptionField(${mIdx}, ${fIdx})`,
+            (cIdx) => `removeItemFieldChoice(${mIdx}, ${fIdx}, ${cIdx})`,
+            `addItemPresetChoice(${mIdx}, ${fIdx})`,
+            `addItemCustomChoice(${mIdx}, ${fIdx})`,
+            `item-preset-${mIdx}-${fIdx}`,
+            `item-custom-choice-${mIdx}-${fIdx}`
+          )).join("")
+        : `<div style="font-size:0.75rem; color:var(--muted); margin-top:6px;">None — this dish has no extra option fields.</div>`;
 
       const presetList = PORTION_PRESETS[currentPortionType] || PORTION_PRESETS.Trays;
       const usedLabels = new Set(item.variants.map(v => v.label));
@@ -5764,30 +5057,12 @@
           </div>
         </div>
 
-        <div class="editor-protein-box">
-          <div style="font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:5px;">Protein / Choice Options</div>
-          <div class="protein-tag-list">${proteinTagsHtml}</div>
-          ${availableProteins.length > 0 ? `
-            <div style="display:flex; gap:6px;">
-              <select id="add-protein-select-${mIdx}" style="padding:5px 8px; font-size:0.8rem;">
-                ${proteinSelectOptions}
-              </select>
-              <button type="button" class="btn-mini" style="white-space:nowrap;" onclick="addItemProtein(${mIdx})">+ Option</button>
-            </div>
-          ` : ""}
-        </div>
-
-        <div class="editor-protein-box">
-          <div style="font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:5px;">Noodles Options</div>
-          <div class="protein-tag-list">${noodleTagsHtml}</div>
-          ${availableNoodles.length > 0 ? `
-            <div style="display:flex; gap:6px;">
-              <select id="add-noodle-select-${mIdx}" style="padding:5px 8px; font-size:0.8rem;">
-                ${noodleSelectOptions}
-              </select>
-              <button type="button" class="btn-mini" style="white-space:nowrap;" onclick="addItemNoodle(${mIdx})">+ Noodle</button>
-            </div>
-          ` : ""}
+        <div class="option-fields-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span style="font-size:0.75rem; font-weight:700; color:var(--muted);">Option Fields (Protein / Noodles / Custom)</span>
+            <button type="button" class="btn-mini print" style="padding:4px 8px;" onclick="addItemOptionField(${mIdx})">+ Add Field</button>
+          </div>
+          ${optionFieldsBlocksHtml}
         </div>
 
         <div class="portion-editor-box">
@@ -5805,6 +5080,57 @@
     if (shownCount === 0) {
       container.innerHTML = `<div style="text-align:center; color:var(--muted); padding:20px; font-size:0.88rem;">No matching dishes found.</div>`;
     }
+  }
+
+  function addItemOptionField(mIdx) {
+    if (!Array.isArray(menu[mIdx].optionFields)) menu[mIdx].optionFields = [];
+    menu[mIdx].optionFields.push({ fieldKind: "protein", customLabel: "", choices: [] });
+    saveMenuAndRefresh();
+  }
+
+  function removeItemOptionField(mIdx, fIdx) {
+    menu[mIdx].optionFields.splice(fIdx, 1);
+    saveMenuAndRefresh();
+  }
+
+  function changeItemFieldKind(mIdx, fIdx, newKind) {
+    const field = menu[mIdx].optionFields[fIdx];
+    field.fieldKind = newKind;
+    if (newKind !== "custom") field.customLabel = "";
+    saveMenuAndRefresh();
+  }
+
+  function updateItemFieldCustomLabel(mIdx, fIdx, val) {
+    menu[mIdx].optionFields[fIdx].customLabel = val;
+    localStorage.setItem("pos_menu", JSON.stringify(menu));
+    renderMenu();
+  }
+
+  function addItemPresetChoice(mIdx, fIdx) {
+    const sel = document.getElementById(`item-preset-${mIdx}-${fIdx}`);
+    if (!sel || !sel.value) return;
+    const choices = menu[mIdx].optionFields[fIdx].choices;
+    if (!choices.includes(sel.value)) {
+      choices.push(sel.value);
+      saveMenuAndRefresh();
+    }
+  }
+
+  function addItemCustomChoice(mIdx, fIdx) {
+    const inp = document.getElementById(`item-custom-choice-${mIdx}-${fIdx}`);
+    if (!inp) return;
+    const val = inp.value.trim();
+    if (!val) return;
+    const choices = menu[mIdx].optionFields[fIdx].choices;
+    if (!choices.includes(val)) {
+      choices.push(val);
+      saveMenuAndRefresh();
+    }
+  }
+
+  function removeItemFieldChoice(mIdx, fIdx, cIdx) {
+    menu[mIdx].optionFields[fIdx].choices.splice(cIdx, 1);
+    saveMenuAndRefresh();
   }
 
   function updateDishName(mIdx, val) {
@@ -5857,38 +5183,6 @@
       return alert("Each menu item needs at least one portion option.");
     }
     menu[mIdx].variants.splice(vIdx, 1);
-    saveMenuAndRefresh();
-  }
-
-  function addItemProtein(mIdx) {
-    const sel = document.getElementById(`add-protein-select-${mIdx}`);
-    if (!sel) return;
-    const protein = sel.value;
-    if (!Array.isArray(menu[mIdx].proteins)) menu[mIdx].proteins = [];
-    if (!menu[mIdx].proteins.includes(protein)) {
-      menu[mIdx].proteins.push(protein);
-      saveMenuAndRefresh();
-    }
-  }
-
-  function removeItemProtein(mIdx, pIdx) {
-    menu[mIdx].proteins.splice(pIdx, 1);
-    saveMenuAndRefresh();
-  }
-
-  function addItemNoodle(mIdx) {
-    const sel = document.getElementById(`add-noodle-select-${mIdx}`);
-    if (!sel) return;
-    const noodle = sel.value;
-    if (!Array.isArray(menu[mIdx].noodles)) menu[mIdx].noodles = [];
-    if (!menu[mIdx].noodles.includes(noodle)) {
-      menu[mIdx].noodles.push(noodle);
-      saveMenuAndRefresh();
-    }
-  }
-
-  function removeItemNoodle(mIdx, nIdx) {
-    menu[mIdx].noodles.splice(nIdx, 1);
     saveMenuAndRefresh();
   }
 
