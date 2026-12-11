@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head> <link rel="apple-touch-icon" href="icon-512.png" />
+<link rel="icon" type="image/png" href="icon-512.png" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -884,7 +885,10 @@
     }
   </style>
 </head>
-<body>
+<body> <div id="app-splash" style="position:fixed;inset:0;z-index:9999;background:#1e293b;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity 0.4s ease;">
+  <img src="icon-512.png" alt="Ramila's Catering POS" style="width:120px;height:120px;border-radius:24px;" />
+  <h2 style="margin:0;font-family:sans-serif;">Ramila's Catering POS</h2>
+</div>
 
 <header>
   <h1 id="biz-title">Ramila's Catering POS</h1>
@@ -5243,6 +5247,16 @@
   }
 
   init();
+</script> <script>
+  function hideSplash() {
+    const splash = document.getElementById("app-splash");
+    if (!splash || splash.dataset.hidden) return;
+    splash.dataset.hidden = "true";
+    splash.style.opacity = "0";
+    setTimeout(() => splash.remove(), 400);
+  }
+  window.addEventListener("load", () => setTimeout(hideSplash, 500));
+  setTimeout(hideSplash, 2500);
 </script>
 </body>
 </html>
