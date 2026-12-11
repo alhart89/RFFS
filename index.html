@@ -63,8 +63,55 @@
       .mobile-cart-bar { display: none !important; }
     }
 
+    /* Category Filter Pills on Register */
+    .category-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .category-bar::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .cat-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .cat-section-header {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin: 12px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cat-section-header:first-child { margin-top: 2px; }
+    .cat-section-header::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
     /* Menu Grid */
-    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; margin-bottom: 10px; }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -75,8 +122,21 @@
       cursor: pointer;
       transition: transform 0.1s ease, box-shadow 0.1s ease;
       box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      position: relative;
     }
     .card:active { transform: scale(0.98); }
+    .card-cat-tag {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(15, 23, 42, 0.75);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+      letter-spacing: 0.3px;
+    }
     .card-img {
       width: 100%;
       height: 110px;
@@ -141,6 +201,18 @@
     .field-wrap { display: flex; flex-direction: column; gap: 3px; }
     .field-wrap.full { grid-column: 1 / -1; }
     .field-wrap label { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr 1fr;
+      gap: 6px;
+    }
+    .day-readonly {
+      background: #f1f5f9 !important;
+      color: var(--primary);
+      font-weight: 700;
+      text-align: center;
+    }
 
     .sub-box {
       grid-column: 1 / -1;
@@ -425,6 +497,24 @@
     .btn-mini.edit { background: var(--edit-blue); color: #fff; border-color: var(--edit-blue); }
     .btn-mini.del { color: var(--danger); border-color: #fecaca; margin-left: auto; }
 
+    /* Editor Cards */
+    .editor-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .editor-cat-select {
+      width: auto;
+      min-width: 130px;
+      padding: 5px 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: #fff;
+    }
+
     /* Photo Upload Controls in Editor */
     .photo-upload-row {
       display: flex;
@@ -510,16 +600,18 @@
     .modal h3 { margin-bottom: 12px; font-size: 1.1rem; }
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
-    .option-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .option-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 230px; overflow-y: auto; }
+    .protein-pills { display: grid; grid-template-columns: repeat(auto-fit, minmax(85px, 1fr)); gap: 8px; }
     .pill {
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 10px;
+      padding: 10px 8px;
       text-align: center;
       cursor: pointer;
       background: #f8fafc;
+      font-size: 0.88rem;
     }
-    .pill.selected { border-color: var(--accent); background: #fffbeb; font-weight: 700; }
+    .pill.selected { border-color: var(--accent); background: #fffbeb; font-weight: 700; color: var(--primary); }
     .pill-price { display: block; font-size: 0.8rem; color: var(--accent-hover); margin-top: 2px; }
 
     .modal-sub-box {
@@ -588,11 +680,16 @@
 <!-- POS REGISTER VIEW -->
 <div class="container pos-section" id="pos-view">
   <div>
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
       <h2 style="font-size:1rem;">Menu Items</h2>
       <button class="btn-sm" style="background:var(--primary);" onclick="openCustomItemModal()">+ Custom Dish</button>
     </div>
-    <div class="menu-grid" id="menu-grid"></div>
+
+    <!-- CATEGORY FILTER TABS -->
+    <div class="category-bar" id="register-category-bar"></div>
+
+    <!-- MENU ITEMS CONTAINER -->
+    <div id="menu-sections-wrap"></div>
   </div>
 
   <div class="panel" id="cart-panel">
@@ -616,14 +713,14 @@
       </div>
 
       <div class="field-wrap">
-        <label>Uber</label>
+        <label>Uber?</label>
         <div class="toggle-group">
           <button type="button" class="toggle-btn active" id="btn-uber-no" onclick="setUber('No')">No</button>
           <button type="button" class="toggle-btn uber-yes" id="btn-uber-yes" onclick="setUber('Yes')">Yes</button>
         </div>
       </div>
 
-      <div class="field-wrap full">
+      <div class="field-wrap">
         <label>Customer Name</label>
         <input type="text" id="cust-name" placeholder="Full Name" />
       </div>
@@ -633,9 +730,23 @@
         <input type="tel" id="cust-phone" placeholder="(555) 555-5555" />
       </div>
 
-      <div class="field-wrap">
-        <label id="time-label">Pickup Time</label>
-        <input type="text" id="cust-time" placeholder="e.g., 4:30 PM" />
+      <!-- 3-FIELD SCHEDULE: DATE, AUTO DAY OF WEEK, EXACT TIME -->
+      <div class="field-wrap full">
+        <label id="schedule-group-label">Pickup Schedule (Date, Day &amp; Exact Time)</label>
+        <div class="schedule-grid">
+          <div class="field-wrap">
+            <label>Date</label>
+            <input type="date" id="cust-date" onchange="updateDayOfWeek()" />
+          </div>
+          <div class="field-wrap">
+            <label>Day</label>
+            <input type="text" id="cust-day" class="day-readonly" readonly placeholder="—" />
+          </div>
+          <div class="field-wrap">
+            <label>Exact Time</label>
+            <input type="time" id="cust-time" />
+          </div>
+        </div>
       </div>
 
       <!-- CONDITIONAL ORDER-LEVEL SPECIAL INSTRUCTIONS -->
@@ -769,7 +880,7 @@
     </h2>
 
     <div style="display:grid; grid-template-columns: 1fr auto; gap:8px; margin-bottom:12px;">
-      <input type="search" id="txn-search" placeholder="Search by TXN #, customer name, address, payment, or dish..." oninput="renderHistory()" />
+      <input type="search" id="txn-search" placeholder="Search by TXN #, customer name, date, protein, address, or dish..." oninput="renderHistory()" />
       <select id="txn-filter" style="width:auto;" onchange="renderHistory()">
         <option value="ALL">All Types</option>
         <option value="Pickup">Pickup</option>
@@ -852,7 +963,7 @@
 
   <div class="panel" style="margin-bottom:16px;">
     <h2>Sync &amp; Backup (Menu + Transactions)</h2>
-    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">Export your menu prices, photos, and full transaction history into a single backup file to transfer between devices or keep records.</p>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">Export your menu prices, categories, photos, and full transaction history into a single backup file to transfer between devices or keep records.</p>
     <div class="backup-grid">
       <button type="button" class="btn-backup" onclick="exportBackup()">⬇️ Export Backup</button>
       <label class="btn-backup import">
@@ -863,8 +974,8 @@
   </div>
 
   <div class="panel">
-    <h2>Edit Menu Prices &amp; Photos</h2>
-    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">Upload photos directly from your phone gallery or camera. Changes save automatically on this device.</p>
+    <h2>Edit Menu Categories, Prices &amp; Photos</h2>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">Assign each dish to a register category (Main, Appetizer, BBQ, Dessert, Beverage, Extras), adjust prices, or upload photos from your phone.</p>
     <div id="editor-list"></div>
     <button class="btn-secondary" onclick="resetDefaultMenu()">Reset to Default Menu</button>
   </div>
@@ -883,6 +994,10 @@
 <div class="modal-backdrop" id="item-modal">
   <div class="modal">
     <h3 id="modal-item-name">Dish Name</h3>
+    <div class="form-group" id="modal-protein-group" style="display:none;">
+      <label>Protein</label>
+      <div class="protein-pills" id="modal-proteins"></div>
+    </div>
     <div class="form-group">
       <label id="modal-variant-label">Select Size / Quantity</label>
       <div class="option-pills" id="modal-variants"></div>
@@ -964,12 +1079,16 @@
 </div>
 
 <script>
+  const CATEGORIES = ["Main", "Appetizer", "BBQ", "Dessert", "Beverage", "Extras"];
+
   const DEFAULT_MENU = [
     {
       id: "adobo",
       name: "Adobo",
+      category: "Main",
       emoji: "🍲",
       photo: "",
+      proteins: ["Pork", "Chicken", "Beef", "Squid"],
       type: "Tray Size",
       variants: [
         { label: "Small Tray", price: 35 },
@@ -980,8 +1099,10 @@
     {
       id: "lumpia",
       name: "Lumpia",
+      category: "Appetizer",
       emoji: "🥟",
       photo: "",
+      proteins: ["Pork", "Chicken", "Beef"],
       type: "Piece Count",
       variants: [
         { label: "25 Pieces", price: 25 },
@@ -991,8 +1112,30 @@
       ]
     },
     {
+      id: "bbq-sticks",
+      name: "BBQ Sticks",
+      category: "BBQ",
+      emoji: "🍢",
+      photo: "",
+      proteins: ["Pork", "Chicken"],
+      type: "Piece Count",
+      variants: [
+        { label: "10 Pieces", price: 20 },
+        { label: "20 Pieces", price: 38 },
+        { label: "30 Pieces", price: 55 },
+        { label: "40 Pieces", price: 72 },
+        { label: "50 Pieces", price: 90 },
+        { label: "60 Pieces", price: 108 },
+        { label: "70 Pieces", price: 125 },
+        { label: "80 Pieces", price: 142 },
+        { label: "90 Pieces", price: 160 },
+        { label: "100 Pieces", price: 175 }
+      ]
+    },
+    {
       id: "pancit-bihon",
       name: "Pancit Bihon",
+      category: "Main",
       emoji: "🍜",
       photo: "",
       type: "Tray Size",
@@ -1005,6 +1148,7 @@
     {
       id: "palabok",
       name: "Palabok",
+      category: "Main",
       emoji: "🍝",
       photo: "",
       type: "Tray Size",
@@ -1017,18 +1161,25 @@
     {
       id: "bagnet",
       name: "Bagnet",
+      category: "Main",
       emoji: "🥩",
       photo: "",
-      type: "Tray Size",
+      type: "Weight (lbs)",
       variants: [
-        { label: "Small Tray", price: 45 },
-        { label: "Half Tray", price: 75 },
-        { label: "Full Tray", price: 130 }
+        { label: "1 lb", price: 18 },
+        { label: "2 lbs", price: 35 },
+        { label: "3 lbs", price: 52 },
+        { label: "4 lbs", price: 68 },
+        { label: "5 lbs", price: 85 },
+        { label: "6 lbs", price: 100 },
+        { label: "7 lbs", price: 115 },
+        { label: "8 lbs", price: 130 }
       ]
     },
     {
       id: "chop-suey",
       name: "Chop Suey",
+      category: "Main",
       emoji: "🥦",
       photo: "",
       type: "Tray Size",
@@ -1040,7 +1191,47 @@
     }
   ];
 
-  let menu = JSON.parse(localStorage.getItem("pos_menu")) || JSON.parse(JSON.stringify(DEFAULT_MENU));
+  function normalizeCategory(cat, fallback) {
+    if (!cat) return fallback || "Main";
+    const match = CATEGORIES.find(c => c.toLowerCase() === String(cat).trim().toLowerCase());
+    if (match) return match;
+    if (String(cat).trim().toLowerCase() === "desert") return "Dessert";
+    return fallback || "Main";
+  }
+
+  function loadSyncedMenu() {
+    const saved = JSON.parse(localStorage.getItem("pos_menu"));
+    if (!saved || !Array.isArray(saved)) {
+      return JSON.parse(JSON.stringify(DEFAULT_MENU));
+    }
+    const savedMap = new Map(saved.map(item => [item.id, item]));
+    const merged = DEFAULT_MENU.map(defItem => {
+      const oldItem = savedMap.get(defItem.id);
+      if (!oldItem) return JSON.parse(JSON.stringify(defItem));
+      const oldVariantPrices = new Map((oldItem.variants || []).map(v => [v.label, v.price]));
+      return {
+        ...JSON.parse(JSON.stringify(defItem)),
+        category: normalizeCategory(oldItem.category, defItem.category),
+        photo: oldItem.photo || "",
+        variants: defItem.variants.map(v => ({
+          label: v.label,
+          price: oldVariantPrices.has(v.label) ? oldVariantPrices.get(v.label) : v.price
+        }))
+      };
+    });
+    saved.forEach(oldItem => {
+      if (!DEFAULT_MENU.some(d => d.id === oldItem.id)) {
+        merged.push({
+          ...oldItem,
+          category: normalizeCategory(oldItem.category, "Main")
+        });
+      }
+    });
+    localStorage.setItem("pos_menu", JSON.stringify(merged));
+    return merged;
+  }
+
+  let menu = loadSyncedMenu();
   let settings = JSON.parse(localStorage.getItem("pos_settings")) || {
     name: "Ramila's Catering POS",
     sub: "Thank you for your order!"
@@ -1050,7 +1241,9 @@
 
   let cart = [];
   let activeItem = null;
+  let activeCategoryFilter = "ALL";
   let selectedVariantIdx = 0;
+  let selectedProteinIdx = 0;
   let orderType = "Pickup";
   let isUber = "No";
   let hasGateCode = "No";
@@ -1063,6 +1256,50 @@
 
   function formatTxnId(num) {
     return "TXN-" + String(num).padStart(4, "0");
+  }
+
+  function updateDayOfWeek() {
+    const dateVal = document.getElementById("cust-date").value;
+    const dayInput = document.getElementById("cust-day");
+    if (!dateVal) {
+      dayInput.value = "";
+      return;
+    }
+    const parts = dateVal.split("-").map(Number);
+    const localDate = new Date(parts[0], parts[1] - 1, parts[2]);
+    if (isNaN(localDate.getTime())) {
+      dayInput.value = "";
+      return;
+    }
+    dayInput.value = localDate.toLocaleDateString([], { weekday: "long" });
+  }
+
+  function formatScheduleDisplay(dateStr, dayStr, timeStr) {
+    const pieces = [];
+    if (dayStr) pieces.push(dayStr);
+    if (dateStr) {
+      const parts = dateStr.split("-").map(Number);
+      if (parts.length === 3 && !isNaN(parts[0])) {
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        pieces.push(dt.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }));
+      } else {
+        pieces.push(dateStr);
+      }
+    }
+    let formattedTime = "";
+    if (timeStr) {
+      if (/^\d{2}:\d{2}$/.test(timeStr)) {
+        const [hh, mm] = timeStr.split(":").map(Number);
+        const ampm = hh >= 12 ? "PM" : "AM";
+        const h12 = hh % 12 === 0 ? 12 : hh % 12;
+        formattedTime = `${h12}:${String(mm).padStart(2, "0")} ${ampm}`;
+      } else {
+        formattedTime = timeStr;
+      }
+    }
+    const datePart = pieces.join(", ");
+    if (datePart && formattedTime) return `${datePart} @ ${formattedTime}`;
+    return datePart || formattedTime || "";
   }
 
   function updateTxnBadge() {
@@ -1102,6 +1339,7 @@
     document.getElementById("cfg-name").value = settings.name;
     document.getElementById("cfg-sub").value = settings.sub;
     updateTxnBadge();
+    renderCategoryBar();
     renderMenu();
     renderEditor();
     renderCart();
@@ -1110,11 +1348,112 @@
     renderSales();
   }
 
+  function setRegisterCategory(cat) {
+    activeCategoryFilter = cat;
+    renderCategoryBar();
+    renderMenu();
+  }
+
+  function renderCategoryBar() {
+    const bar = document.getElementById("register-category-bar");
+    bar.innerHTML = "";
+
+    const allBtn = document.createElement("button");
+    allBtn.type = "button";
+    allBtn.className = "cat-pill" + (activeCategoryFilter === "ALL" ? " active" : "");
+    allBtn.textContent = `All (${menu.length})`;
+    allBtn.onclick = () => setRegisterCategory("ALL");
+    bar.appendChild(allBtn);
+
+    CATEGORIES.forEach(cat => {
+      const count = menu.filter(m => normalizeCategory(m.category) === cat).length;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cat-pill" + (activeCategoryFilter === cat ? " active" : "");
+      btn.textContent = count > 0 ? `${cat} (${count})` : cat;
+      btn.onclick = () => setRegisterCategory(cat);
+      bar.appendChild(btn);
+    });
+  }
+
+  function createMenuCardElement(item, globalIndex) {
+    const minPrice = Math.min(...item.variants.map(v => v.price));
+    const proteinHint = Array.isArray(item.proteins) && item.proteins.length
+      ? ` • ${item.proteins.join("/")}`
+      : "";
+    const catLabel = normalizeCategory(item.category);
+    const card = document.createElement("div");
+    card.className = "card";
+    card.onclick = () => openItemModal(globalIndex);
+    card.innerHTML = `
+      <span class="card-cat-tag">${catLabel}</span>
+      ${item.photo
+        ? `<img src="${item.photo}" class="card-img" alt="${item.name}" />`
+        : `<div class="card-img">${item.emoji || "🍽️"}</div>`
+      }
+      <div class="card-body">
+        <div class="card-title">${item.name}</div>
+        <div class="card-sub">From $${minPrice.toFixed(2)}${proteinHint}</div>
+      </div>
+    `;
+    return card;
+  }
+
+  function renderMenu() {
+    const wrap = document.getElementById("menu-sections-wrap");
+    wrap.innerHTML = "";
+
+    if (activeCategoryFilter === "ALL") {
+      let renderedAny = false;
+      CATEGORIES.forEach(cat => {
+        const itemsInCat = menu
+          .map((item, idx) => ({ item, idx }))
+          .filter(entry => normalizeCategory(entry.item.category) === cat);
+
+        if (itemsInCat.length === 0) return;
+        renderedAny = true;
+
+        const heading = document.createElement("div");
+        heading.className = "cat-section-header";
+        heading.textContent = cat;
+        wrap.appendChild(heading);
+
+        const grid = document.createElement("div");
+        grid.className = "menu-grid";
+        itemsInCat.forEach(({ item, idx }) => {
+          grid.appendChild(createMenuCardElement(item, idx));
+        });
+        wrap.appendChild(grid);
+      });
+
+      if (!renderedAny) {
+        wrap.innerHTML = `<div style="text-align:center; color:var(--muted); padding:24px;">No menu items configured.</div>`;
+      }
+    } else {
+      const itemsInCat = menu
+        .map((item, idx) => ({ item, idx }))
+        .filter(entry => normalizeCategory(entry.item.category) === activeCategoryFilter);
+
+      if (itemsInCat.length === 0) {
+        wrap.innerHTML = `<div style="text-align:center; color:var(--muted); padding:28px 14px; background:var(--surface); border:1px dashed var(--border); border-radius:12px; font-size:0.88rem;">No items assigned to <strong>${activeCategoryFilter}</strong> yet.<br/>Assign dishes to this category in the <strong>Menu</strong> tab.</div>`;
+        return;
+      }
+
+      const grid = document.createElement("div");
+      grid.className = "menu-grid";
+      itemsInCat.forEach(({ item, idx }) => {
+        grid.appendChild(createMenuCardElement(item, idx));
+      });
+      wrap.appendChild(grid);
+    }
+  }
+
   function setOrderType(type) {
     orderType = type;
     document.getElementById("btn-pickup").classList.toggle("active", type === "Pickup");
     document.getElementById("btn-delivery").classList.toggle("active", type === "Delivery");
-    document.getElementById("time-label").textContent = type === "Pickup" ? "Pickup Time" : "Delivery Time";
+    document.getElementById("schedule-group-label").innerHTML =
+      `${type} Schedule (Date, Day &amp; Exact Time)`;
     document.getElementById("delivery-address-box").classList.toggle("open", type === "Delivery");
   }
 
@@ -1199,37 +1538,36 @@
     }
   }
 
-  function renderMenu() {
-    const grid = document.getElementById("menu-grid");
-    grid.innerHTML = "";
-    menu.forEach((item, index) => {
-      const minPrice = Math.min(...item.variants.map(v => v.price));
-      const card = document.createElement("div");
-      card.className = "card";
-      card.onclick = () => openItemModal(index);
-      card.innerHTML = `
-        ${item.photo
-          ? `<img src="${item.photo}" class="card-img" alt="${item.name}" />`
-          : `<div class="card-img">${item.emoji || "🍽️"}</div>`
-        }
-        <div class="card-body">
-          <div class="card-title">${item.name}</div>
-          <div class="card-sub">From $${minPrice.toFixed(2)}</div>
-        </div>
-      `;
-      grid.appendChild(card);
-    });
-  }
-
   function openItemModal(index) {
     activeItem = menu[index];
     selectedVariantIdx = 0;
+    selectedProteinIdx = 0;
     document.getElementById("modal-item-name").textContent = activeItem.name;
     document.getElementById("modal-variant-label").textContent = `Select ${activeItem.type}`;
     document.getElementById("modal-qty").value = 1;
     setModalHasRequest("No");
+    renderProteinPills();
     renderVariantPills();
     document.getElementById("item-modal").classList.add("open");
+  }
+
+  function renderProteinPills() {
+    const group = document.getElementById("modal-protein-group");
+    const container = document.getElementById("modal-proteins");
+    if (!activeItem.proteins || activeItem.proteins.length === 0) {
+      group.style.display = "none";
+      container.innerHTML = "";
+      return;
+    }
+    group.style.display = "block";
+    container.innerHTML = "";
+    activeItem.proteins.forEach((p, idx) => {
+      const pill = document.createElement("div");
+      pill.className = "pill" + (idx === selectedProteinIdx ? " selected" : "");
+      pill.onclick = () => { selectedProteinIdx = idx; renderProteinPills(); };
+      pill.textContent = p;
+      container.appendChild(pill);
+    });
   }
 
   function renderVariantPills() {
@@ -1246,6 +1584,9 @@
 
   function confirmAddItem() {
     const variant = activeItem.variants[selectedVariantIdx];
+    const protein = (activeItem.proteins && activeItem.proteins.length > 0)
+      ? activeItem.proteins[selectedProteinIdx]
+      : "";
     const qty = Math.max(1, parseInt(document.getElementById("modal-qty").value) || 1);
     const note = modalHasRequest === "Yes" ? document.getElementById("modal-note").value.trim() : "";
     const extraCharge = modalHasRequest === "Yes"
@@ -1254,6 +1595,8 @@
 
     cart.push({
       name: activeItem.name,
+      category: normalizeCategory(activeItem.category),
+      protein,
       variant: variant.label,
       price: Number(variant.price),
       qty,
@@ -1285,6 +1628,8 @@
     if (!name || isNaN(price)) return alert("Please enter a valid dish name and price.");
     cart.push({
       name,
+      category: "Extras",
+      protein: "",
       variant: "Custom",
       price,
       qty,
@@ -1294,6 +1639,10 @@
     });
     closeModal("custom-modal");
     renderCart();
+  }
+
+  function formatItemOptionLabel(item) {
+    return item.protein ? `${item.protein} • ${item.variant}` : item.variant;
   }
 
   function changeCartQty(idx, delta) {
@@ -1317,6 +1666,8 @@
     cart = [];
     document.getElementById("cust-name").value = "";
     document.getElementById("cust-phone").value = "";
+    document.getElementById("cust-date").value = "";
+    document.getElementById("cust-day").value = "";
     document.getElementById("cust-time").value = "";
     document.getElementById("order-special-instructions").value = "";
     document.getElementById("del-street").value = "";
@@ -1365,16 +1716,18 @@
 
     editingTxnId = txn.id;
 
-    // Order type & Uber
     setOrderType(txn.orderType === "Delivery" ? "Delivery" : "Pickup");
     setUber(txn.isUber === "Yes" ? "Yes" : "No");
 
-    // Customer details
     document.getElementById("cust-name").value = txn.custName === "Walk-in / Guest" ? "" : (txn.custName || "");
     document.getElementById("cust-phone").value = txn.custPhone || "";
-    document.getElementById("cust-time").value = txn.custTime || "";
+    document.getElementById("cust-date").value = txn.pickupDate || "";
+    updateDayOfWeek();
+    if (!document.getElementById("cust-day").value && txn.pickupDay) {
+      document.getElementById("cust-day").value = txn.pickupDay;
+    }
+    document.getElementById("cust-time").value = txn.pickupExactTime || (/^\d{2}:\d{2}$/.test(txn.custTime || "") ? txn.custTime : "");
 
-    // Special instructions
     if (txn.hasSpecialInstructions === "Yes" || txn.specialInstructions) {
       setHasSpecialInstructions("Yes");
       document.getElementById("order-special-instructions").value = txn.specialInstructions || "";
@@ -1382,7 +1735,6 @@
       setHasSpecialInstructions("No");
     }
 
-    // Prepaid
     if (txn.isPrepaid === "Yes" || (Number(txn.prepaidAmount) || 0) > 0) {
       setIsPrepaid("Yes");
       document.getElementById("prepaid-amount").value = txn.prepaidAmount || "";
@@ -1391,7 +1743,6 @@
       setIsPrepaid("No");
     }
 
-    // Delivery address & gate code
     if (txn.orderType === "Delivery" && txn.deliveryAddress) {
       document.getElementById("del-street").value = txn.deliveryAddress.street || "";
       document.getElementById("del-city").value = txn.deliveryAddress.city || "";
@@ -1411,14 +1762,12 @@
       setHasGateCode("No");
     }
 
-    // Reconstruct tax rate (%) from saved subtotal and tax dollar amount
     const sub = Number(txn.subtotal) || 0;
     const taxAmt = Number(txn.tax) || 0;
     const inferredTaxRate = sub > 0 && taxAmt > 0 ? Number(((taxAmt / sub) * 100).toFixed(2)) : 0;
     document.getElementById("tax-rate").value = inferredTaxRate;
     document.getElementById("delivery-fee").value = Number(txn.delivery) || 0;
 
-    // Cart items
     cart = JSON.parse(JSON.stringify(txn.items || []));
 
     updateTxnBadge();
@@ -1455,12 +1804,13 @@
       cart.forEach((item, idx) => {
         const extra = Number(item.extraCharge) || 0;
         const lineTotal = getItemLineTotal(item);
+        const optLabel = formatItemOptionLabel(item);
         const row = document.createElement("div");
         row.className = "cart-item";
         row.innerHTML = `
           <div class="cart-item-info">
             <div class="cart-item-title">${item.qty}x ${item.name}</div>
-            <div class="cart-item-meta">${item.variant} @ $${Number(item.price).toFixed(2)}</div>
+            <div class="cart-item-meta">${optLabel} @ $${Number(item.price).toFixed(2)}</div>
             ${item.note ? `<div class="cart-item-note">Request: ${item.note}</div>` : ""}
             ${extra > 0 ? `<div class="cart-item-extra">+ Special Request Charge: $${extra.toFixed(2)}</div>` : ""}
           </div>
@@ -1511,10 +1861,11 @@
     let itemsHtml = txn.items.map(item => {
       const baseTotal = (Number(item.price) || 0) * (Number(item.qty) || 1);
       const extra = Number(item.extraCharge) || 0;
+      const optLabel = formatItemOptionLabel(item);
       return `
         <div style="margin-bottom:4px;">
           <div class="r-row">
-            <span>${item.qty}x ${item.name} (${item.variant})</span>
+            <span>${item.qty}x ${item.name} (${optLabel})</span>
             <span>$${baseTotal.toFixed(2)}</span>
           </div>
           ${item.note ? `<div style="font-size:11px; padding-left:10px;">* ${item.note}</div>` : ""}
@@ -1556,20 +1907,26 @@
       `;
     }
 
+    const scheduleStr = (txn.pickupDate || txn.pickupDay || txn.pickupExactTime)
+      ? formatScheduleDisplay(txn.pickupDate, txn.pickupDay, txn.pickupExactTime)
+      : (txn.custTime || "");
+
+    const showUberOnReceipt = txn.isUber === "Yes";
+
     return `
       <div class="r-center r-bold" style="font-size:15px;">${settings.name}</div>
       <div class="r-center" style="font-size:11px;">${settings.sub}</div>
       <div class="r-divider"></div>
       <div class="r-row r-bold">
         <span>TYPE: ${txn.orderType.toUpperCase()}</span>
-        <span>UBER: ${txn.isUber.toUpperCase()}</span>
+        ${showUberOnReceipt ? `<span>UBER: YES</span>` : ""}
       </div>
       <div class="r-divider"></div>
       <div class="r-bold">Transaction #: ${txn.id}${txn.editedAt ? " (UPDATED)" : ""}</div>
-      <div>Date: ${txn.date}</div>
+      <div>Order Placed: ${txn.date}</div>
       <div>Customer: ${txn.custName}</div>
       ${txn.custPhone ? `<div>Phone: ${txn.custPhone}</div>` : ""}
-      ${txn.custTime ? `<div>${txn.orderType} Time: ${txn.custTime}</div>` : ""}
+      ${scheduleStr ? `<div class="r-bold">${txn.orderType}: ${scheduleStr}</div>` : ""}
       ${addressHtml}
       ${specialInstHtml}
       <div class="r-divider"></div>
@@ -1587,6 +1944,11 @@
 
   function completeAndPrintOrder() {
     if (cart.length === 0) return alert("Add at least one item to the order first.");
+
+    const pickupDate = document.getElementById("cust-date").value;
+    const pickupDay = document.getElementById("cust-day").value.trim();
+    const pickupExactTime = document.getElementById("cust-time").value;
+    const combinedSchedule = formatScheduleDisplay(pickupDate, pickupDay, pickupExactTime);
 
     const deliveryAddress = orderType === "Delivery" ? {
       street: document.getElementById("del-street").value.trim(),
@@ -1616,7 +1978,10 @@
       isUber,
       custName: document.getElementById("cust-name").value.trim() || "Walk-in / Guest",
       custPhone: document.getElementById("cust-phone").value.trim(),
-      custTime: document.getElementById("cust-time").value.trim(),
+      pickupDate,
+      pickupDay,
+      pickupExactTime,
+      custTime: combinedSchedule,
       hasSpecialInstructions,
       specialInstructions,
       isPrepaid,
@@ -1687,15 +2052,16 @@
       if (filter === "Prepaid" && t.isPrepaid !== "Yes") return false;
 
       if (!query) return true;
-      const itemsText = t.items.map(i => `${i.name} ${i.variant} ${i.note || ""}`).join(" ").toLowerCase();
+      const itemsText = t.items.map(i => `${i.name} ${i.protein || ""} ${i.variant} ${i.note || ""}`).join(" ").toLowerCase();
       const addrText = t.deliveryAddress ? formatAddressLines(t.deliveryAddress).join(" ").toLowerCase() : "";
       const specText = (t.specialInstructions || "").toLowerCase();
       const prepText = t.isPrepaid === "Yes" ? `prepaid ${t.prepaidType || ""}`.toLowerCase() : "";
+      const schedText = `${t.pickupDate || ""} ${t.pickupDay || ""} ${t.pickupExactTime || ""} ${t.custTime || ""}`.toLowerCase();
       return (
         t.id.toLowerCase().includes(query) ||
         t.custName.toLowerCase().includes(query) ||
         (t.custPhone || "").toLowerCase().includes(query) ||
-        (t.custTime || "").toLowerCase().includes(query) ||
+        schedText.includes(query) ||
         t.date.toLowerCase().includes(query) ||
         itemsText.includes(query) ||
         addrText.includes(query) ||
@@ -1718,13 +2084,17 @@
       card.className = "history-card";
       const itemsSummary = t.items.map(i => {
         const lineTotal = getItemLineTotal(i);
+        const optLabel = formatItemOptionLabel(i);
         const extraTag = (Number(i.extraCharge) || 0) > 0 ? ` (+$${Number(i.extraCharge).toFixed(2)} req)` : "";
-        return `<div>${i.qty}x ${i.name} (${i.variant})${extraTag} — $${lineTotal.toFixed(2)}${i.note ? ` <em style="color:var(--accent-hover);">[${i.note}]</em>` : ""}</div>`;
+        return `<div>${i.qty}x ${i.name} (${optLabel})${extraTag} — $${lineTotal.toFixed(2)}${i.note ? ` <em style="color:var(--accent-hover);">[${i.note}]</em>` : ""}</div>`;
       }).join("");
       const addrLines = t.orderType === "Delivery" && t.deliveryAddress ? formatAddressLines(t.deliveryAddress) : [];
       const gross = Number(t.grossTotal != null ? t.grossTotal : t.total) || 0;
       const prepaidAmt = t.isPrepaid === "Yes" ? (Number(t.prepaidAmount) || 0) : 0;
       const due = t.balanceDue != null ? Number(t.balanceDue) : Math.max(0, gross - prepaidAmt);
+      const scheduleStr = (t.pickupDate || t.pickupDay || t.pickupExactTime)
+        ? formatScheduleDisplay(t.pickupDate, t.pickupDay, t.pickupExactTime)
+        : (t.custTime || "");
 
       card.innerHTML = `
         <div class="history-top">
@@ -1740,7 +2110,7 @@
         </div>
         <div class="history-meta">
           <strong>${t.custName}</strong> ${t.custPhone ? `• ${t.custPhone}` : ""}<br/>
-          Placed: ${t.date} ${t.custTime ? `• ${t.orderType} Time: <strong>${t.custTime}</strong>` : ""}
+          Placed: ${t.date} ${scheduleStr ? `• ${t.orderType}: <strong>${scheduleStr}</strong>` : ""}
           ${t.editedAt ? `<br/><span style="color:var(--edit-blue); font-weight:600;">Updated: ${t.editedAt}</span>` : ""}
           ${addrLines.length ? `<br/>📍 ${addrLines.join(" • ")}` : ""}
           ${t.specialInstructions ? `<br/>📝 <strong>Instructions:</strong> ${t.specialInstructions}` : ""}
@@ -1916,7 +2286,7 @@
         const dEntry = dishMap.get(dishKey);
         dEntry.totalQty += qty;
         dEntry.totalRev += lineRev;
-        const vLabel = item.variant || "Standard";
+        const vLabel = formatItemOptionLabel(item) || "Standard";
         dEntry.variants[vLabel] = (dEntry.variants[vLabel] || 0) + qty;
       });
     });
@@ -2019,7 +2389,7 @@
 
   function exportBackup() {
     const payload = {
-      version: 7,
+      version: 10,
       exportedAt: new Date().toISOString(),
       settings,
       menu,
@@ -2049,7 +2419,8 @@
         if (!data || !Array.isArray(data.menu)) {
           throw new Error("Invalid backup file format.");
         }
-        menu = data.menu;
+        localStorage.setItem("pos_menu", JSON.stringify(data.menu));
+        menu = loadSyncedMenu();
         if (data.settings && typeof data.settings === "object") {
           settings = data.settings;
         }
@@ -2059,12 +2430,11 @@
         if (typeof data.txnCounter === "number") {
           txnCounter = data.txnCounter;
         }
-        localStorage.setItem("pos_menu", JSON.stringify(menu));
         localStorage.setItem("pos_settings", JSON.stringify(settings));
         localStorage.setItem("pos_transactions", JSON.stringify(transactions));
         localStorage.setItem("pos_txn_counter", String(txnCounter));
         init();
-        alert("Backup imported successfully! Menu, photos, and transactions are updated.");
+        alert("Backup imported successfully! Menu, categories, photos, and transactions are updated.");
       } catch (err) {
         alert("Could not import backup: " + err.message);
       } finally {
@@ -2081,6 +2451,15 @@
       const box = document.createElement("div");
       box.style.cssText = "border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px; background:#f8fafc;";
       
+      const currentCat = normalizeCategory(item.category);
+      const catOptionsHtml = CATEGORIES.map(cat =>
+        `<option value="${cat}" ${cat === currentCat ? "selected" : ""}>${cat}</option>`
+      ).join("");
+
+      const proteinNote = Array.isArray(item.proteins) && item.proteins.length
+        ? `<div style="font-size:0.75rem; color:var(--muted); margin-bottom:6px;">Proteins: ${item.proteins.join(", ")}</div>`
+        : "";
+
       let variantsHtml = item.variants.map((v, vIdx) => `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
           <span style="font-size:0.85rem;">${v.label}</span>
@@ -2094,7 +2473,16 @@
         : `<div class="thumb-preview">${item.emoji}</div>`;
 
       box.innerHTML = `
-        <div style="font-weight:700; margin-bottom:8px;">${item.name}</div>
+        <div class="editor-item-header">
+          <div style="font-weight:700;">${item.name}</div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <label style="font-size:0.75rem; font-weight:600; color:var(--muted);">Category:</label>
+            <select class="editor-cat-select" onchange="updateCategory(${mIdx}, this.value)">
+              ${catOptionsHtml}
+            </select>
+          </div>
+        </div>
+        ${proteinNote}
         <div class="photo-upload-row">
           ${previewHtml}
           <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
@@ -2109,6 +2497,13 @@
       `;
       container.appendChild(box);
     });
+  }
+
+  function updateCategory(mIdx, newCat) {
+    menu[mIdx].category = normalizeCategory(newCat);
+    localStorage.setItem("pos_menu", JSON.stringify(menu));
+    renderCategoryBar();
+    renderMenu();
   }
 
   function handlePhotoUpload(mIdx, input) {
@@ -2165,9 +2560,10 @@
   }
 
   function resetDefaultMenu() {
-    if (confirm("Reset all prices and photos back to defaults?")) {
+    if (confirm("Reset all categories, prices, and photos back to defaults?")) {
       menu = JSON.parse(JSON.stringify(DEFAULT_MENU));
       localStorage.setItem("pos_menu", JSON.stringify(menu));
+      renderCategoryBar();
       renderMenu();
       renderEditor();
     }
