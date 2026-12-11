@@ -35,7 +35,6 @@
     }
     body { padding-bottom: 90px; }
 
-    /* Prevent grid/flex children from forcing horizontal overflow on narrow phones */
     .container > *,
     .order-meta-grid > *,
     .schedule-grid > *,
@@ -96,7 +95,12 @@
       .mobile-cart-bar { display: none !important; }
     }
 
-    /* Category Filter Pills on Register */
+    /* Search & Category Filter Pills on Register */
+    .menu-search-input {
+      margin-bottom: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
     .category-bar {
       display: flex;
       gap: 6px;
@@ -183,18 +187,18 @@
     }
     .card-img {
       width: 100%;
-      height: 100px;
+      height: 92px;
       object-fit: cover;
       background: #e2e8f0;
       display: flex;
       align-items: center;
       justify-content: center;
       color: var(--muted);
-      font-size: 2rem;
+      font-size: 1.85rem;
     }
     .card-body { padding: 9px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-    .card-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 3px; word-break: break-word; }
-    .card-sub { font-size: 0.76rem; color: var(--muted); }
+    .card-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 3px; word-break: break-word; line-height: 1.25; }
+    .card-sub { font-size: 0.75rem; color: var(--muted); }
 
     /* Order / Cart Panel */
     .panel {
@@ -248,7 +252,6 @@
     .field-wrap.full { grid-column: 1 / -1; }
     .field-wrap label { font-size: 0.74rem; font-weight: 600; color: var(--muted); }
 
-    /* Responsive Schedule Grid: stacks Date full-width on narrow phones, Day + Time side-by-side */
     .schedule-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -822,6 +825,9 @@
       <button class="btn-sm" style="background:var(--primary);" onclick="openCustomItemModal()">+ Custom Dish</button>
     </div>
 
+    <!-- QUICK DISH SEARCH -->
+    <input type="search" id="menu-search" class="menu-search-input" placeholder="Search dishes (e.g., Adobo, Lumpia, Kare Kare, Puto)..." oninput="renderMenu()" />
+
     <!-- CATEGORY FILTER TABS -->
     <div class="category-bar" id="register-category-bar"></div>
 
@@ -1115,7 +1121,11 @@
       <span>Menu Items, Portions &amp; Photos</span>
       <button type="button" class="btn-sm" style="background:var(--success); border-color:var(--success);" onclick="openNewMenuItemModal()">+ Add New Menu Item</button>
     </h2>
-    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">Edit any dish's name, category, portion type (<strong>Trays</strong>, <strong>Pieces</strong>, or <strong>lbs</strong>), protein options, portion sizes, and prices. Changes save automatically.</p>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">Edit any dish's name, category, portion type (<strong>Trays</strong>, <strong>Pieces</strong>, or <strong>lbs</strong>), protein/flavor options, portion sizes, and prices. Changes save automatically.</p>
+    <div style="display:grid; grid-template-columns: minmax(0, 1fr) auto; gap:8px; margin-bottom:12px;">
+      <input type="search" id="editor-search" placeholder="Filter menu editor by dish name..." oninput="renderEditor()" />
+      <select id="editor-cat-filter" onchange="renderEditor()"></select>
+    </div>
     <div id="editor-list"></div>
     <button class="btn-secondary" onclick="resetDefaultMenu()">Reset to Default Menu</button>
   </div>
@@ -1152,12 +1162,12 @@
       <label>Portion Type</label>
       <select id="new-dish-portion-type">
         <option value="Trays">Trays (Small, Medium, Half, Full Tray)</option>
-        <option value="Pieces">Pieces (25, 50, 75, 100 Pieces)</option>
+        <option value="Pieces">Pieces (Per Piece / 4 / 10–100 Pieces)</option>
         <option value="lbs">lbs (1 lb – 8 lbs)</option>
       </select>
     </div>
     <div class="form-group">
-      <label>Protein Options (Optional — select any that apply)</label>
+      <label>Protein / Variety Options (Optional — select any that apply)</label>
       <div class="protein-pills" id="new-dish-proteins"></div>
     </div>
     <button class="btn-primary" onclick="confirmNewMenuItem()">Create Menu Item</button>
@@ -1170,7 +1180,7 @@
   <div class="modal">
     <h3 id="modal-item-name">Dish Name</h3>
     <div class="form-group" id="modal-protein-group" style="display:none;">
-      <label>Protein</label>
+      <label>Protein / Choice</label>
       <div class="protein-pills" id="modal-proteins"></div>
     </div>
     <div class="form-group">
@@ -1254,23 +1264,73 @@
 </div>
 
 <script>
-  const CATEGORIES = ["Main", "Beef", "Noodles", "Appetizer", "BBQ", "Dessert", "Beverage", "Extras"];
+  const CATEGORIES = [
+    "Main",
+    "Beef",
+    "Pork",
+    "Chicken",
+    "Seafood",
+    "Noodles",
+    "Vegetables",
+    "BBQ",
+    "Street Food",
+    "Rice",
+    "Appetizer",
+    "Dessert",
+    "Beverage",
+    "Extras"
+  ];
   const PORTION_TYPES = ["Trays", "Pieces", "lbs"];
-  const STANDARD_PROTEINS = ["Pork", "Chicken", "Beef", "Squid", "Shrimp", "Fish", "Vegetable"];
+  const STANDARD_PROTEINS = [
+    "Pork",
+    "Chicken",
+    "Beef",
+    "Squid",
+    "Shrimp",
+    "Fish",
+    "Tilapia",
+    "Pompano",
+    "Vegetable",
+    "Gata",
+    "Alamang",
+    "Bagoong",
+    "Ginisa",
+    "Ube Cheese",
+    "Pandan Cheese",
+    "Plain Cheese",
+    "Original",
+    "Pandan",
+    "Ube",
+    "Mango",
+    "Strawberry",
+    "Avocado",
+    "Peach",
+    "Cheese Topping",
+    "Coconut Topping",
+    "Latik Topping"
+  ];
 
   const PORTION_PRESETS = {
     Trays: [
-      { label: "Small Tray", price: 40 },
-      { label: "Medium Tray", price: 75 },
+      { label: "Small Tray", price: 38 },
+      { label: "Medium Tray", price: 70 },
       { label: "Half Tray", price: 55 },
-      { label: "Full Tray", price: 150 }
+      { label: "Large Tray", price: 85 },
+      { label: "Full Tray", price: 140 },
+      { label: "8x8 Tray", price: 28 },
+      { label: "Single Tray", price: 30 }
     ],
     Pieces: [
-      { label: "10 Pieces", price: 20 },
-      { label: "20 Pieces", price: 38 },
+      { label: "Per Piece", price: 2 },
+      { label: "Per Loaf", price: 15 },
+      { label: "1 Order / Pack", price: 15 },
+      { label: "4 Pieces", price: 5 },
+      { label: "10 Pieces", price: 30 },
+      { label: "12 Pieces", price: 35 },
+      { label: "20 Pieces", price: 30 },
       { label: "25 Pieces", price: 25 },
-      { label: "30 Pieces", price: 55 },
-      { label: "40 Pieces", price: 72 },
+      { label: "30 Pieces", price: 30 },
+      { label: "40 Pieces", price: 30 },
       { label: "50 Pieces", price: 45 },
       { label: "60 Pieces", price: 108 },
       { label: "70 Pieces", price: 125 },
@@ -1280,42 +1340,40 @@
       { label: "100 Pieces", price: 85 }
     ],
     lbs: [
-      { label: "1 lb", price: 18 },
-      { label: "2 lbs", price: 35 },
-      { label: "3 lbs", price: 52 },
-      { label: "4 lbs", price: 68 },
-      { label: "5 lbs", price: 85 },
-      { label: "6 lbs", price: 100 },
-      { label: "7 lbs", price: 115 },
-      { label: "8 lbs", price: 130 }
+      { label: "1 lb", price: 16 },
+      { label: "2 lbs", price: 32 },
+      { label: "3 lbs", price: 48 },
+      { label: "4 lbs", price: 64 },
+      { label: "5 lbs", price: 80 },
+      { label: "6 lbs", price: 96 },
+      { label: "7 lbs", price: 112 },
+      { label: "8 lbs", price: 128 },
+      { label: "Half Slab (6-7 lbs)", price: 75 },
+      { label: "Full Slab (12-13 lbs)", price: 140 }
     ]
   };
 
   const NEW_PORTION_DEFAULTS = {
     Trays: [
-      { label: "Small Tray", price: 40 },
-      { label: "Medium Tray", price: 75 },
-      { label: "Full Tray", price: 150 }
+      { label: "Small Tray", price: 38 },
+      { label: "Medium Tray", price: 70 },
+      { label: "Full Tray", price: 140 }
     ],
     Pieces: [
       { label: "25 Pieces", price: 25 },
-      { label: "50 Pieces", price: 45 },
-      { label: "75 Pieces", price: 65 },
-      { label: "100 Pieces", price: 85 }
+      { label: "50 Pieces", price: 45 }
     ],
     lbs: [
-      { label: "1 lb", price: 18 },
-      { label: "2 lbs", price: 35 },
-      { label: "3 lbs", price: 52 },
-      { label: "4 lbs", price: 68 },
-      { label: "5 lbs", price: 85 },
-      { label: "6 lbs", price: 100 },
-      { label: "7 lbs", price: 115 },
-      { label: "8 lbs", price: 130 }
+      { label: "1 lb", price: 16 },
+      { label: "2 lbs", price: 32 },
+      { label: "3 lbs", price: 48 },
+      { label: "4 lbs", price: 64 },
+      { label: "5 lbs", price: 80 }
     ]
   };
 
   const DEFAULT_MENU = [
+    /* MAIN */
     {
       id: "adobo",
       name: "Adobo",
@@ -1349,20 +1407,7 @@
         { label: "8 lbs", price: 130 }
       ]
     },
-    {
-      id: "chop-suey",
-      name: "Chop Suey",
-      category: "Main",
-      emoji: "🥦",
-      photo: "",
-      proteins: [],
-      portionType: "Trays",
-      variants: [
-        { label: "Small Tray", price: 30 },
-        { label: "Half Tray", price: 45 },
-        { label: "Full Tray", price: 80 }
-      ]
-    },
+
     /* BEEF CATEGORY */
     {
       id: "beef-lumpiang-shanghai",
@@ -1558,6 +1603,850 @@
         { label: "Full Tray", price: 140 }
       ]
     },
+
+    /* PORK CATEGORY */
+    {
+      id: "pork-lumpiang-shanghai",
+      name: "Pork Lumpiang Shanghai",
+      category: "Pork",
+      emoji: "🥟",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "25 Pieces", price: 20 },
+        { label: "50 Pieces", price: 40 }
+      ]
+    },
+    {
+      id: "pork-siomai",
+      name: "Pork Siomai",
+      category: "Pork",
+      emoji: "🥟",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "25 Pieces", price: 25 },
+        { label: "50 Pieces", price: 45 }
+      ]
+    },
+    {
+      id: "siopao-with-sauce",
+      name: "Siopao (with Sauce)",
+      category: "Pork",
+      emoji: "🥟",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "4 Pieces", price: 12 }
+      ]
+    },
+    {
+      id: "pork-adobo",
+      name: "Pork Adobo",
+      category: "Pork",
+      emoji: "🍲",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "dinuguan",
+      name: "Dinuguan",
+      category: "Pork",
+      emoji: "🍲",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 40 },
+        { label: "Medium Tray", price: 75 },
+        { label: "Full Tray", price: 150 }
+      ]
+    },
+    {
+      id: "pork-sinigang",
+      name: "Sinigang",
+      category: "Pork",
+      emoji: "🍲",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "bicol-express",
+      name: "Bicol Express",
+      category: "Pork",
+      emoji: "🌶️",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 40 },
+        { label: "Medium Tray", price: 75 },
+        { label: "Full Tray", price: 150 }
+      ]
+    },
+    {
+      id: "pork-kare-kare",
+      name: "Kare Kare",
+      category: "Pork",
+      emoji: "🍲",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 45 },
+        { label: "Medium Tray", price: 80 },
+        { label: "Full Tray", price: 160 }
+      ]
+    },
+    {
+      id: "menudo",
+      name: "Menudo",
+      category: "Pork",
+      emoji: "🍲",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "bopis",
+      name: "Bopis",
+      category: "Pork",
+      emoji: "🍲",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "humba",
+      name: "Humba",
+      category: "Pork",
+      emoji: "🥩",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "dinakdakan",
+      name: "Dinakdakan",
+      category: "Pork",
+      emoji: "🥩",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "lechon-kawali-bagnet",
+      name: "Lechon Kawali (Bagnet)",
+      category: "Pork",
+      emoji: "🥩",
+      photo: "",
+      proteins: [],
+      portionType: "lbs",
+      variants: [
+        { label: "1 lb", price: 16 }
+      ]
+    },
+    {
+      id: "sizzling-sisig",
+      name: "Sizzling Sisig",
+      category: "Pork",
+      emoji: "🍳",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 40 },
+        { label: "Medium Tray", price: 75 },
+        { label: "Full Tray", price: 150 }
+      ]
+    },
+    {
+      id: "longganisa",
+      name: "Longganisa",
+      category: "Pork",
+      emoji: "🌭",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "grilled-liempo-pork",
+      name: "Grilled Liempo (Pork)",
+      category: "Pork",
+      emoji: "🥓",
+      photo: "",
+      proteins: [],
+      portionType: "lbs",
+      variants: [
+        { label: "1 lb", price: 15 }
+      ]
+    },
+    {
+      id: "binagoongan",
+      name: "Binagoongan",
+      category: "Pork",
+      emoji: "🍲",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 40 },
+        { label: "Medium Tray", price: 75 },
+        { label: "Full Tray", price: 150 }
+      ]
+    },
+    {
+      id: "pochero",
+      name: "Pochero",
+      category: "Pork",
+      emoji: "🍲",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "crispy-pata",
+      name: "Crispy Pata",
+      category: "Pork",
+      emoji: "🍖",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "Per Piece", price: 25 }
+      ]
+    },
+    {
+      id: "tokwat-baboy",
+      name: "Tokwa't Baboy",
+      category: "Pork",
+      emoji: "🥩",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "giniling-na-baboy",
+      name: "Giniling na Baboy",
+      category: "Pork",
+      emoji: "🍲",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "pork-bbq",
+      name: "Pork BBQ",
+      category: "Pork",
+      emoji: "🍢",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "10 Pieces", price: 30 }
+      ]
+    },
+    {
+      id: "sweet-and-sour-pork",
+      name: "Sweet and Sour Pork",
+      category: "Pork",
+      emoji: "🍖",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "bbq-ribs",
+      name: "BBQ Ribs",
+      category: "Pork",
+      emoji: "🍖",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "musubi",
+      name: "Musubi",
+      category: "Pork",
+      emoji: "🍙",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "Per Piece", price: 3.5 }
+      ]
+    },
+
+    /* CHICKEN CATEGORY */
+    {
+      id: "chicken-lumpiang-shanghai",
+      name: "Chicken Lumpiang Shanghai",
+      category: "Chicken",
+      emoji: "🥟",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "25 Pieces", price: 20 },
+        { label: "50 Pieces", price: 40 }
+      ]
+    },
+    {
+      id: "chicken-siomai",
+      name: "Chicken Siomai",
+      category: "Chicken",
+      emoji: "🥟",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "25 Pieces", price: 25 },
+        { label: "50 Pieces", price: 45 }
+      ]
+    },
+    {
+      id: "chicken-pastel",
+      name: "Pastel",
+      category: "Chicken",
+      emoji: "🥧",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "chicken-adobo",
+      name: "Chicken Adobo",
+      category: "Chicken",
+      emoji: "🍗",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 35 },
+        { label: "Medium Tray", price: 65 },
+        { label: "Full Tray", price: 130 }
+      ]
+    },
+    {
+      id: "chicken-curry",
+      name: "Curry",
+      category: "Chicken",
+      emoji: "🍛",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "chicken-tinola",
+      name: "Chicken Tinola",
+      category: "Chicken",
+      emoji: "🍲",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 35 },
+        { label: "Medium Tray", price: 65 },
+        { label: "Full Tray", price: 130 }
+      ]
+    },
+    {
+      id: "chicken-hamonado",
+      name: "Hamonado",
+      category: "Chicken",
+      emoji: "🍗",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "chicken-afritada",
+      name: "Afritada",
+      category: "Chicken",
+      emoji: "🍗",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "ginataang-manok",
+      name: "Ginataang Manok",
+      category: "Chicken",
+      emoji: "🍲",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "spicy-chicken",
+      name: "Spicy Chicken",
+      category: "Chicken",
+      emoji: "🌶️",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 35 },
+        { label: "Medium Tray", price: 65 },
+        { label: "Full Tray", price: 130 }
+      ]
+    },
+    {
+      id: "pininyahang-manok",
+      name: "Pininyahang Manok",
+      category: "Chicken",
+      emoji: "🍍",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "chicken-leg-quarter-inasal",
+      name: "Chicken Leg Quarter Inasal",
+      category: "Chicken",
+      emoji: "🍗",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "Per Piece", price: 8 }
+      ]
+    },
+    {
+      id: "arroz-caldo",
+      name: "Arroz Caldo",
+      category: "Chicken",
+      emoji: "🥣",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 33 },
+        { label: "Medium Tray", price: 60 },
+        { label: "Full Tray", price: 120 }
+      ]
+    },
+    {
+      id: "sinampalukang-manok",
+      name: "Sinampalukang Manok",
+      category: "Chicken",
+      emoji: "🍲",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 35 },
+        { label: "Medium Tray", price: 65 },
+        { label: "Full Tray", price: 130 }
+      ]
+    },
+    {
+      id: "buffalo-chicken-wings",
+      name: "Buffalo Chicken Wings",
+      category: "Chicken",
+      emoji: "🍗",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "spicy-ginataang-manok",
+      name: "Spicy Ginataang Manok",
+      category: "Chicken",
+      emoji: "🌶️",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "chicken-bbq-skewers",
+      name: "Chicken BBQ Skewers",
+      category: "Chicken",
+      emoji: "🍢",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "10 Pieces", price: 30 }
+      ]
+    },
+
+    /* SEAFOOD CATEGORY */
+    {
+      id: "adobong-pusit",
+      name: "Adobong Pusit",
+      category: "Seafood",
+      emoji: "🦑",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "sarciado",
+      name: "Sarciado",
+      category: "Seafood",
+      emoji: "🐟",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "sweet-and-sour-fish",
+      name: "Sweet and Sour (Fish)",
+      category: "Seafood",
+      emoji: "🐟",
+      photo: "",
+      proteins: ["Tilapia", "Pompano"],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "garlic-buttered-shrimp",
+      name: "Garlic Buttered Shrimp",
+      category: "Seafood",
+      emoji: "🍤",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "paksiw",
+      name: "Paksiw",
+      category: "Seafood",
+      emoji: "🐟",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "ginisang-tahong",
+      name: "Ginisang Tahong",
+      category: "Seafood",
+      emoji: "🦪",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "fried-tilapia-mp",
+      name: "Fried Tilapia (M/P)",
+      category: "Seafood",
+      emoji: "🐟",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "Per Piece", price: 0 }
+      ]
+    },
+    {
+      id: "fried-pompano-mp",
+      name: "Fried Pompano (M/P)",
+      category: "Seafood",
+      emoji: "🐟",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "Per Piece", price: 0 }
+      ]
+    },
+    {
+      id: "crab-salad",
+      name: "Crab Salad",
+      category: "Seafood",
+      emoji: "🦀",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "bistek-na-bangus",
+      name: "Bistek na Bangus",
+      category: "Seafood",
+      emoji: "🐟",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "daing-na-bangus-mp",
+      name: "Daing na Bangus (M/P)",
+      category: "Seafood",
+      emoji: "🐟",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "Per Piece", price: 0 }
+      ]
+    },
+    {
+      id: "calamari",
+      name: "Calamari",
+      category: "Seafood",
+      emoji: "🦑",
+      photo: "",
+      proteins: [],
+      portionType: "lbs",
+      variants: [
+        { label: "1 lb", price: 15 }
+      ]
+    },
+    {
+      id: "tempura-seafood",
+      name: "Tempura",
+      category: "Seafood",
+      emoji: "🍤",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 },
+        { label: "30 Pieces", price: 38 }
+      ]
+    },
+    {
+      id: "garlic-buttered-mussels",
+      name: "Garlic Buttered Mussels",
+      category: "Seafood",
+      emoji: "🦪",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "fried-galunggong-mp",
+      name: "Fried Galunggong (M/P)",
+      category: "Seafood",
+      emoji: "🐟",
+      photo: "",
+      proteins: [],
+      portionType: "lbs",
+      variants: [
+        { label: "1 lb", price: 0 }
+      ]
+    },
+    {
+      id: "ginataang-pusit",
+      name: "Ginataang Pusit",
+      category: "Seafood",
+      emoji: "🦑",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 40 },
+        { label: "Medium Tray", price: 75 },
+        { label: "Full Tray", price: 150 }
+      ]
+    },
+    {
+      id: "baked-cheesy-mussels",
+      name: "Baked Cheesy Mussels",
+      category: "Seafood",
+      emoji: "🦪",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "crab-rangoons",
+      name: "Crab Rangoons",
+      category: "Seafood",
+      emoji: "🥟",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "25 Pieces", price: 35 }
+      ]
+    },
+    {
+      id: "baked-salmon-mp",
+      name: "Baked Salmon (M/P)",
+      category: "Seafood",
+      emoji: "🐟",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 0 },
+        { label: "Medium Tray", price: 0 },
+        { label: "Full Tray", price: 0 }
+      ]
+    },
+    {
+      id: "sushi-baked",
+      name: "Sushi Baked",
+      category: "Seafood",
+      emoji: "🍣",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 35 },
+        { label: "Medium Tray", price: 65 },
+        { label: "Full Tray", price: 130 }
+      ]
+    },
+
     /* NOODLES CATEGORY */
     {
       id: "bihon",
@@ -1783,22 +2672,256 @@
         { label: "Full Tray", price: 130 }
       ]
     },
-    /* APPETIZER & BBQ */
+
+    /* VEGETABLES CATEGORY */
     {
-      id: "lumpia",
-      name: "Lumpia",
-      category: "Appetizer",
-      emoji: "🥟",
+      id: "chop-suey",
+      name: "Chopsuey",
+      category: "Vegetables",
+      emoji: "🥦",
       photo: "",
-      proteins: ["Pork", "Chicken", "Beef"],
-      portionType: "Pieces",
+      proteins: [],
+      portionType: "Trays",
       variants: [
-        { label: "25 Pieces", price: 25 },
-        { label: "50 Pieces", price: 45 },
-        { label: "75 Pieces", price: 65 },
-        { label: "100 Pieces", price: 85 }
+        { label: "Small Tray", price: 35 },
+        { label: "Medium Tray", price: 68 },
+        { label: "Full Tray", price: 135 }
       ]
     },
+    {
+      id: "pinakbet",
+      name: "Pinakbet",
+      category: "Vegetables",
+      emoji: "🍆",
+      photo: "",
+      proteins: ["Gata", "Alamang", "Bagoong", "Ginisa"],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "laing",
+      name: "Laing",
+      category: "Vegetables",
+      emoji: "🥬",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "ginataang-langka",
+      name: "Ginataang Langka",
+      category: "Vegetables",
+      emoji: "🥥",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "ginataang-kalabasa-at-sitaw",
+      name: "Ginataang Kalabasa at Sitaw",
+      category: "Vegetables",
+      emoji: "🎃",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "ginataang-puso-ng-saging",
+      name: "Ginataang Puso ng Saging",
+      category: "Vegetables",
+      emoji: "🥬",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "adobong-sitaw",
+      name: "Adobong Sitaw",
+      category: "Vegetables",
+      emoji: "🫛",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 35 },
+        { label: "Medium Tray", price: 68 },
+        { label: "Full Tray", price: 135 }
+      ]
+    },
+    {
+      id: "ampalaya-with-egg",
+      name: "Ampalaya with Egg",
+      category: "Vegetables",
+      emoji: "🥒",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 33 },
+        { label: "Medium Tray", price: 60 },
+        { label: "Full Tray", price: 120 }
+      ]
+    },
+    {
+      id: "ginisang-upo-chayote",
+      name: "Ginisang Upo/Chayote",
+      category: "Vegetables",
+      emoji: "🥒",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 33 },
+        { label: "Medium Tray", price: 60 },
+        { label: "Full Tray", price: 120 }
+      ]
+    },
+    {
+      id: "ginisang-pechay-with-tofu",
+      name: "Ginisang Pechay with Tofu",
+      category: "Vegetables",
+      emoji: "🥬",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 33 },
+        { label: "Medium Tray", price: 60 },
+        { label: "Full Tray", price: 120 }
+      ]
+    },
+    {
+      id: "ginisang-monggo",
+      name: "Ginisang Monggo",
+      category: "Vegetables",
+      emoji: "🍲",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 33 },
+        { label: "Medium Tray", price: 60 },
+        { label: "Full Tray", price: 120 }
+      ]
+    },
+    {
+      id: "vegetable-lumpia",
+      name: "Vegetable Lumpia",
+      category: "Vegetables",
+      emoji: "🥟",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "Per Piece", price: 2 }
+      ]
+    },
+    {
+      id: "tortang-talong",
+      name: "Tortang Talong",
+      category: "Vegetables",
+      emoji: "🍆",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "Per Piece", price: 5 }
+      ]
+    },
+    {
+      id: "ginisang-repolyo",
+      name: "Ginisang Repolyo",
+      category: "Vegetables",
+      emoji: "🥬",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 33 },
+        { label: "Medium Tray", price: 60 },
+        { label: "Full Tray", price: 120 }
+      ]
+    },
+    {
+      id: "ginisang-togue-with-tofu",
+      name: "Ginisang Togue with Tofu",
+      category: "Vegetables",
+      emoji: "🌱",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 33 },
+        { label: "Medium Tray", price: 60 },
+        { label: "Full Tray", price: 120 }
+      ]
+    },
+    {
+      id: "sizzling-tofu",
+      name: "Sizzling Tofu",
+      category: "Vegetables",
+      emoji: "🍳",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 35 },
+        { label: "Medium Tray", price: 65 },
+        { label: "Full Tray", price: 130 }
+      ]
+    },
+    {
+      id: "binagoongang-talong",
+      name: "Binagoongang Talong",
+      category: "Vegetables",
+      emoji: "🍆",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 38 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "okoy",
+      name: "Okoy",
+      category: "Vegetables",
+      emoji: "🥞",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "Per Piece", price: 5 }
+      ]
+    },
+
+    /* BBQ (GRILLED) CATEGORY */
     {
       id: "bbq-sticks",
       name: "BBQ Sticks",
@@ -1819,14 +2942,792 @@
         { label: "90 Pieces", price: 160 },
         { label: "100 Pieces", price: 175 }
       ]
+    },
+    {
+      id: "pork-chicken-skewers",
+      name: "Pork/Chicken Skewers",
+      category: "BBQ",
+      emoji: "🍢",
+      photo: "",
+      proteins: ["Pork", "Chicken"],
+      portionType: "Pieces",
+      variants: [
+        { label: "10 Pieces", price: 30 }
+      ]
+    },
+    {
+      id: "grilled-tilapia-mp",
+      name: "Grilled Tilapia (M/P)",
+      category: "BBQ",
+      emoji: "🐟",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "Per Piece", price: 0 }
+      ]
+    },
+    {
+      id: "grilled-pusit-mp",
+      name: "Grilled Pusit (M/P)",
+      category: "BBQ",
+      emoji: "🦑",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "Per Piece", price: 0 }
+      ]
+    },
+    {
+      id: "grilled-tulingan-mp",
+      name: "Grilled Tulingan (M/P)",
+      category: "BBQ",
+      emoji: "🐟",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "Per Piece", price: 0 }
+      ]
+    },
+    {
+      id: "grilled-bangus-mp",
+      name: "Grilled Bangus (M/P)",
+      category: "BBQ",
+      emoji: "🐟",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "Per Piece", price: 0 }
+      ]
+    },
+    {
+      id: "grilled-pompano-mp",
+      name: "Grilled Pompano (M/P)",
+      category: "BBQ",
+      emoji: "🐟",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "Per Piece", price: 0 }
+      ]
+    },
+    {
+      id: "grilled-chicken-inasal",
+      name: "Chicken Inasal",
+      category: "BBQ",
+      emoji: "🍗",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "Per Piece", price: 0 }
+      ]
+    },
+    {
+      id: "grilled-chicken-kalbi",
+      name: "Chicken Kalbi",
+      category: "BBQ",
+      emoji: "🍗",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 0 },
+        { label: "Medium Tray", price: 0 },
+        { label: "Full Tray", price: 0 }
+      ]
+    },
+    {
+      id: "grilled-chicken-bulgogi",
+      name: "Chicken Bulgogi",
+      category: "BBQ",
+      emoji: "🍗",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 0 },
+        { label: "Medium Tray", price: 0 },
+        { label: "Full Tray", price: 0 }
+      ]
+    },
+    {
+      id: "grilled-liempo",
+      name: "Liempo",
+      category: "BBQ",
+      emoji: "🥓",
+      photo: "",
+      proteins: [],
+      portionType: "lbs",
+      variants: [
+        { label: "1 lb", price: 16 }
+      ]
+    },
+    {
+      id: "grilled-hotdog",
+      name: "Hotdog",
+      category: "BBQ",
+      emoji: "🌭",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "4 Pieces", price: 5 }
+      ]
+    },
+    {
+      id: "cebuchon",
+      name: "Cebuchon",
+      category: "BBQ",
+      emoji: "🐖",
+      photo: "",
+      proteins: [],
+      portionType: "lbs",
+      variants: [
+        { label: "Half Slab (6-7 lbs)", price: 75 },
+        { label: "Full Slab (12-13 lbs)", price: 140 }
+      ]
+    },
+
+    /* STREET FOOD CATEGORY */
+    {
+      id: "fish-balls",
+      name: "Fish Balls",
+      category: "Street Food",
+      emoji: "🍡",
+      photo: "",
+      proteins: [],
+      portionType: "lbs",
+      variants: [
+        { label: "1 lb", price: 15 }
+      ]
+    },
+    {
+      id: "kikiam",
+      name: "Kikiam",
+      category: "Street Food",
+      emoji: "🍢",
+      photo: "",
+      proteins: [],
+      portionType: "lbs",
+      variants: [
+        { label: "1 lb", price: 15 }
+      ]
+    },
+    {
+      id: "squid-balls",
+      name: "Squid Balls",
+      category: "Street Food",
+      emoji: "🦑",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "1 Order / Pack", price: 15 }
+      ]
+    },
+    {
+      id: "kwek-kwek",
+      name: "Kwek Kwek",
+      category: "Street Food",
+      emoji: "🥚",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "40 Pieces", price: 30 }
+      ]
+    },
+    {
+      id: "toknene",
+      name: "Toknene",
+      category: "Street Food",
+      emoji: "🥚",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "20 Pieces", price: 30 }
+      ]
+    },
+
+    /* RICE CATEGORY */
+    {
+      id: "steamed-rice",
+      name: "Steamed Rice",
+      category: "Rice",
+      emoji: "🍚",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 13 },
+        { label: "Medium Tray", price: 25 },
+        { label: "Large Tray", price: 50 }
+      ]
+    },
+    {
+      id: "garlic-fried-rice",
+      name: "Garlic Fried Rice",
+      category: "Rice",
+      emoji: "🍚",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 15 },
+        { label: "Medium Tray", price: 30 },
+        { label: "Large Tray", price: 60 }
+      ]
+    },
+    {
+      id: "luncheon-fried-rice",
+      name: "Luncheon Fried Rice",
+      category: "Rice",
+      emoji: "🍚",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 20 },
+        { label: "Medium Tray", price: 40 },
+        { label: "Large Tray", price: 80 }
+      ]
+    },
+    {
+      id: "shrimp-fried-rice",
+      name: "Shrimp Fried Rice",
+      category: "Rice",
+      emoji: "🍤",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 25 },
+        { label: "Medium Tray", price: 45 },
+        { label: "Large Tray", price: 85 }
+      ]
+    },
+    {
+      id: "musubi-fried-rice",
+      name: "Musubi Fried Rice",
+      category: "Rice",
+      emoji: "🍙",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 25 },
+        { label: "Medium Tray", price: 45 },
+        { label: "Large Tray", price: 85 }
+      ]
+    },
+
+    /* APPETIZER CATEGORY */
+    {
+      id: "lumpia",
+      name: "Lumpia",
+      category: "Appetizer",
+      emoji: "🥟",
+      photo: "",
+      proteins: ["Pork", "Chicken", "Beef"],
+      portionType: "Pieces",
+      variants: [
+        { label: "25 Pieces", price: 25 },
+        { label: "50 Pieces", price: 45 },
+        { label: "75 Pieces", price: 65 },
+        { label: "100 Pieces", price: 85 }
+      ]
+    },
+
+    /* DESSERT CATEGORY */
+    {
+      id: "cassava-cake",
+      name: "Cassava Cake",
+      category: "Dessert",
+      emoji: "🍰",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 30 },
+        { label: "Medium Tray", price: 60 },
+        { label: "Full Tray", price: 120 }
+      ]
+    },
+    {
+      id: "ube-cassava-yema",
+      name: "Ube Cassava Yema",
+      category: "Dessert",
+      emoji: "🍠",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 30 },
+        { label: "Medium Tray", price: 60 },
+        { label: "Full Tray", price: 120 }
+      ]
+    },
+    {
+      id: "biko",
+      name: "Biko",
+      category: "Dessert",
+      emoji: "🍮",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 30 },
+        { label: "Medium Tray", price: 60 },
+        { label: "Full Tray", price: 120 }
+      ]
+    },
+    {
+      id: "ube-biko-latik",
+      name: "Ube Biko Latik",
+      category: "Dessert",
+      emoji: "🍠",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 30 },
+        { label: "Medium Tray", price: 60 },
+        { label: "Full Tray", price: 120 }
+      ]
+    },
+    {
+      id: "ube-biko-yema",
+      name: "Ube Biko Yema",
+      category: "Dessert",
+      emoji: "🍠",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 30 },
+        { label: "Medium Tray", price: 60 },
+        { label: "Full Tray", price: 120 }
+      ]
+    },
+    {
+      id: "float",
+      name: "Float",
+      category: "Dessert",
+      emoji: "🍨",
+      photo: "",
+      proteins: ["Mango", "Strawberry", "Avocado", "Peach"],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 30 },
+        { label: "Medium Tray", price: 60 },
+        { label: "Full Tray", price: 120 }
+      ]
+    },
+    {
+      id: "ginataang-bilo-bilo",
+      name: "Ginataang (Bilo Bilo / Halohalo / Mais / Monggo)",
+      category: "Dessert",
+      emoji: "🥣",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 28 },
+        { label: "Medium Tray", price: 55 },
+        { label: "Full Tray", price: 110 }
+      ]
+    },
+    {
+      id: "buko-pandan",
+      name: "Buko Pandan",
+      category: "Dessert",
+      emoji: "🥥",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 33 },
+        { label: "Medium Tray", price: 60 },
+        { label: "Full Tray", price: 120 }
+      ]
+    },
+    {
+      id: "maja-blanca",
+      name: "Maja Blanca",
+      category: "Dessert",
+      emoji: "🥥",
+      photo: "",
+      proteins: ["Cheese Topping", "Coconut Topping", "Latik Topping"],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 30 },
+        { label: "Medium Tray", price: 60 },
+        { label: "Full Tray", price: 120 }
+      ]
+    },
+    {
+      id: "nilupak",
+      name: "Nilupak",
+      category: "Dessert",
+      emoji: "🍮",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 30 },
+        { label: "Medium Tray", price: 60 },
+        { label: "Full Tray", price: 120 }
+      ]
+    },
+    {
+      id: "bibingkang-malagkit",
+      name: "Bibingkang Malagkit",
+      category: "Dessert",
+      emoji: "🍮",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 30 },
+        { label: "Medium Tray", price: 60 },
+        { label: "Full Tray", price: 120 }
+      ]
+    },
+    {
+      id: "bibingkang-pasko",
+      name: "Bibingkang Pasko",
+      category: "Dessert",
+      emoji: "🍰",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 20 },
+        { label: "Medium Tray", price: 40 },
+        { label: "Full Tray", price: 80 }
+      ]
+    },
+    {
+      id: "puto",
+      name: "Puto",
+      category: "Dessert",
+      emoji: "🧁",
+      photo: "",
+      proteins: ["Ube Cheese", "Pandan Cheese", "Plain Cheese"],
+      portionType: "Pieces",
+      variants: [
+        { label: "30 Pieces", price: 30 }
+      ]
+    },
+    {
+      id: "puto-assorted-flavor",
+      name: "Puto Assorted Flavor",
+      category: "Dessert",
+      emoji: "🧁",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "30 Pieces", price: 35 }
+      ]
+    },
+    {
+      id: "banana-turon",
+      name: "Banana Turon",
+      category: "Dessert",
+      emoji: "🍌",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "Per Piece", price: 2 }
+      ]
+    },
+    {
+      id: "ube-turon",
+      name: "Ube Turon",
+      category: "Dessert",
+      emoji: "🍠",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "Per Piece", price: 1.5 }
+      ]
+    },
+    {
+      id: "pichi-pichi",
+      name: "Pichi-Pichi",
+      category: "Dessert",
+      emoji: "🍡",
+      photo: "",
+      proteins: ["Original", "Pandan", "Ube"],
+      portionType: "Pieces",
+      variants: [
+        { label: "30 Pieces", price: 30 }
+      ]
+    },
+    {
+      id: "pichi-assorted-flavor",
+      name: "Pichi Assorted Flavor",
+      category: "Dessert",
+      emoji: "🍡",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "30 Pieces", price: 35 }
+      ]
+    },
+    {
+      id: "kutsinta",
+      name: "Kutsinta",
+      category: "Dessert",
+      emoji: "🍮",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "30 Pieces", price: 30 }
+      ]
+    },
+    {
+      id: "leche-flan",
+      name: "Leche Flan",
+      category: "Dessert",
+      emoji: "🍮",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 28 },
+        { label: "Medium Tray", price: 55 },
+        { label: "Full Tray", price: 110 }
+      ]
+    },
+    {
+      id: "sapin-sapin-minis",
+      name: "Sapin Sapin Minis",
+      category: "Dessert",
+      emoji: "🍰",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "30 Pieces", price: 38 }
+      ]
+    },
+    {
+      id: "sapin-sapin-tray",
+      name: "Sapin Sapin Tray",
+      category: "Dessert",
+      emoji: "🍰",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Single Tray", price: 30 }
+      ]
+    },
+    {
+      id: "monggo-sapin-tray",
+      name: "Monggo Sapin Tray",
+      category: "Dessert",
+      emoji: "🍰",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Single Tray", price: 33 }
+      ]
+    },
+    {
+      id: "ube-kalamay-8x8",
+      name: "Ube Kalamay 8x8 Tray",
+      category: "Dessert",
+      emoji: "🍠",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "8x8 Tray", price: 28 }
+      ]
+    },
+    {
+      id: "palitaw",
+      name: "Palitaw",
+      category: "Dessert",
+      emoji: "🍡",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "25 Pieces", price: 30 }
+      ]
+    },
+    {
+      id: "fruit-salad",
+      name: "Fruit Salad",
+      category: "Dessert",
+      emoji: "🥗",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 35 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "ube-halaya",
+      name: "Ube Halaya",
+      category: "Dessert",
+      emoji: "🍠",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 30 },
+        { label: "Medium Tray", price: 60 },
+        { label: "Full Tray", price: 120 }
+      ]
+    },
+    {
+      id: "buko-salad",
+      name: "Buko Salad",
+      category: "Dessert",
+      emoji: "🥥",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 35 },
+        { label: "Medium Tray", price: 70 },
+        { label: "Full Tray", price: 140 }
+      ]
+    },
+    {
+      id: "espasol",
+      name: "Espasol",
+      category: "Dessert",
+      emoji: "🍡",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 30 },
+        { label: "Medium Tray", price: 60 },
+        { label: "Full Tray", price: 120 }
+      ]
+    },
+    {
+      id: "mango-sago",
+      name: "Mango Sago",
+      category: "Dessert",
+      emoji: "🥭",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 33 },
+        { label: "Medium Tray", price: 60 },
+        { label: "Full Tray", price: 120 }
+      ]
+    },
+    {
+      id: "sweet-macaroni-salad",
+      name: "Sweet Macaroni Salad",
+      category: "Dessert",
+      emoji: "🥗",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 33 },
+        { label: "Medium Tray", price: 60 },
+        { label: "Full Tray", price: 120 }
+      ]
+    },
+    {
+      id: "coffee-jelly",
+      name: "Coffee Jelly",
+      category: "Dessert",
+      emoji: "☕",
+      photo: "",
+      proteins: [],
+      portionType: "Trays",
+      variants: [
+        { label: "Small Tray", price: 30 },
+        { label: "Medium Tray", price: 60 },
+        { label: "Full Tray", price: 120 }
+      ]
+    },
+    {
+      id: "egg-tart",
+      name: "Egg Tart",
+      category: "Dessert",
+      emoji: "🥧",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "12 Pieces", price: 35 }
+      ]
+    },
+    {
+      id: "ube-tart",
+      name: "Ube Tart",
+      category: "Dessert",
+      emoji: "🥧",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "12 Pieces", price: 38 }
+      ]
+    },
+    {
+      id: "banana-bread",
+      name: "Banana Bread",
+      category: "Dessert",
+      emoji: "🍞",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "Per Loaf", price: 15 }
+      ]
+    },
+    {
+      id: "red-bean-sesame-balls",
+      name: "Red Bean Sesame Balls",
+      category: "Dessert",
+      emoji: "🍡",
+      photo: "",
+      proteins: [],
+      portionType: "Pieces",
+      variants: [
+        { label: "20 Pieces", price: 15 }
+      ]
     }
   ];
 
   function normalizeCategory(cat, fallback) {
     if (!cat) return fallback || "Main";
-    const match = CATEGORIES.find(c => c.toLowerCase() === String(cat).trim().toLowerCase());
+    const lower = String(cat).trim().toLowerCase();
+    const match = CATEGORIES.find(c => c.toLowerCase() === lower);
     if (match) return match;
-    if (String(cat).trim().toLowerCase() === "desert") return "Dessert";
+    if (lower === "desert" || lower === "desserts") return "Dessert";
+    if (lower === "seafoods") return "Seafood";
+    if (lower === "street foods" || lower === "street foods with sauces") return "Street Food";
+    if (lower === "grilled") return "BBQ";
     return fallback || "Main";
   }
 
@@ -1838,8 +3739,8 @@
       if (lower.includes("lb") || lower.includes("weight")) return "lbs";
     }
     const firstLabel = (variants && variants[0] && variants[0].label || "").toLowerCase();
-    if (firstLabel.includes("piece")) return "Pieces";
-    if (firstLabel.includes("lb")) return "lbs";
+    if (firstLabel.includes("piece") || firstLabel.includes("loaf") || firstLabel.includes("pack")) return "Pieces";
+    if (firstLabel.includes("lb") || firstLabel.includes("slab")) return "lbs";
     return "Trays";
   }
 
@@ -1848,14 +3749,14 @@
     if (!saved || !Array.isArray(saved) || saved.length === 0) {
       const initial = JSON.parse(JSON.stringify(DEFAULT_MENU));
       localStorage.setItem("pos_menu", JSON.stringify(initial));
-      localStorage.setItem("pos_menu_schema", "3");
+      localStorage.setItem("pos_menu_schema", "4");
       return initial;
     }
 
     const schemaVersion = parseInt(localStorage.getItem("pos_menu_schema")) || 0;
     let workingList = saved;
 
-    if (schemaVersion < 3) {
+    if (schemaVersion < 4) {
       const oldPhotoMap = new Map(saved.map(i => [i.id, i.photo || ""]));
       const oldPancitPhoto = oldPhotoMap.get("pancit-bihon") || "";
       const existingIds = new Set(saved.map(i => i.id));
@@ -1863,22 +3764,20 @@
       workingList = saved.filter(i => i.id !== "pancit-bihon");
 
       DEFAULT_MENU.forEach(defItem => {
-        if (defItem.category === "Noodles" || defItem.category === "Beef") {
-          const idx = workingList.findIndex(i => i.id === defItem.id);
-          const photoToKeep = oldPhotoMap.get(defItem.id) || (defItem.id === "bihon" ? oldPancitPhoto : "");
-          const freshCopy = {
-            ...JSON.parse(JSON.stringify(defItem)),
-            photo: photoToKeep
-          };
-          if (idx !== -1) {
-            workingList[idx] = freshCopy;
-          } else if (!existingIds.has(defItem.id)) {
-            workingList.push(freshCopy);
-          }
+        const idx = workingList.findIndex(i => i.id === defItem.id);
+        const photoToKeep = oldPhotoMap.get(defItem.id) || (defItem.id === "bihon" ? oldPancitPhoto : "");
+        const freshCopy = {
+          ...JSON.parse(JSON.stringify(defItem)),
+          photo: photoToKeep
+        };
+        if (idx !== -1) {
+          workingList[idx] = freshCopy;
+        } else if (!existingIds.has(defItem.id)) {
+          workingList.push(freshCopy);
         }
       });
 
-      localStorage.setItem("pos_menu_schema", "3");
+      localStorage.setItem("pos_menu_schema", "4");
     }
 
     const normalized = workingList.map(item => ({
@@ -1926,6 +3825,7 @@
     localStorage.setItem("pos_menu", JSON.stringify(menu));
     renderCategoryBar();
     renderMenu();
+    populateEditorCategoryFilter();
     renderEditor();
   }
 
@@ -2016,6 +3916,7 @@
     updateTxnBadge();
     renderCategoryBar();
     renderMenu();
+    populateEditorCategoryFilter();
     renderEditor();
     renderCart();
     renderHistory();
@@ -2058,6 +3959,7 @@
       ? ` • ${item.proteins.join("/")}`
       : "";
     const catLabel = normalizeCategory(item.category);
+    const priceDisplay = minPrice === 0 ? "M/P ($0.00)" : `From $${minPrice.toFixed(2)}`;
     const card = document.createElement("div");
     card.className = "card";
     card.onclick = () => openItemModal(globalIndex);
@@ -2069,7 +3971,7 @@
       }
       <div class="card-body">
         <div class="card-title">${item.name}</div>
-        <div class="card-sub">From $${minPrice.toFixed(2)}${proteinHint}</div>
+        <div class="card-sub">${priceDisplay}${proteinHint}</div>
       </div>
     `;
     return card;
@@ -2077,21 +3979,32 @@
 
   function renderMenu() {
     const wrap = document.getElementById("menu-sections-wrap");
+    const searchQ = (document.getElementById("menu-search").value || "").trim().toLowerCase();
     wrap.innerHTML = "";
+
+    const matchesSearch = (item) => {
+      if (!searchQ) return true;
+      const pText = (item.proteins || []).join(" ").toLowerCase();
+      return (
+        item.name.toLowerCase().includes(searchQ) ||
+        normalizeCategory(item.category).toLowerCase().includes(searchQ) ||
+        pText.includes(searchQ)
+      );
+    };
 
     if (activeCategoryFilter === "ALL") {
       let renderedAny = false;
       CATEGORIES.forEach(cat => {
         const itemsInCat = menu
           .map((item, idx) => ({ item, idx }))
-          .filter(entry => normalizeCategory(entry.item.category) === cat);
+          .filter(entry => normalizeCategory(entry.item.category) === cat && matchesSearch(entry.item));
 
         if (itemsInCat.length === 0) return;
         renderedAny = true;
 
         const heading = document.createElement("div");
         heading.className = "cat-section-header";
-        heading.textContent = cat;
+        heading.textContent = `${cat} (${itemsInCat.length})`;
         wrap.appendChild(heading);
 
         const grid = document.createElement("div");
@@ -2103,15 +4016,15 @@
       });
 
       if (!renderedAny) {
-        wrap.innerHTML = `<div style="text-align:center; color:var(--muted); padding:24px;">No menu items configured. Add items in the <strong>Menu</strong> tab.</div>`;
+        wrap.innerHTML = `<div style="text-align:center; color:var(--muted); padding:24px;">No matching menu items found.</div>`;
       }
     } else {
       const itemsInCat = menu
         .map((item, idx) => ({ item, idx }))
-        .filter(entry => normalizeCategory(entry.item.category) === activeCategoryFilter);
+        .filter(entry => normalizeCategory(entry.item.category) === activeCategoryFilter && matchesSearch(entry.item));
 
       if (itemsInCat.length === 0) {
-        wrap.innerHTML = `<div style="text-align:center; color:var(--muted); padding:28px 14px; background:var(--surface); border:1px dashed var(--border); border-radius:12px; font-size:0.88rem;">No items assigned to <strong>${activeCategoryFilter}</strong> yet.<br/>Add or assign dishes in the <strong>Menu</strong> tab.</div>`;
+        wrap.innerHTML = `<div style="text-align:center; color:var(--muted); padding:28px 14px; background:var(--surface); border:1px dashed var(--border); border-radius:12px; font-size:0.88rem;">No items found in <strong>${activeCategoryFilter}</strong>.</div>`;
         return;
       }
 
@@ -2255,7 +4168,8 @@
       const pill = document.createElement("div");
       pill.className = "pill" + (idx === selectedVariantIdx ? " selected" : "");
       pill.onclick = () => { selectedVariantIdx = idx; renderVariantPills(); };
-      pill.innerHTML = `${v.label}<span class="pill-price">$${Number(v.price).toFixed(2)}</span>`;
+      const pVal = Number(v.price) || 0;
+      pill.innerHTML = `${v.label}<span class="pill-price">${pVal === 0 ? "$0.00 (M/P)" : "$" + pVal.toFixed(2)}</span>`;
       container.appendChild(pill);
     });
   }
@@ -3067,7 +4981,7 @@
 
   function exportBackup() {
     const payload = {
-      version: 14,
+      version: 15,
       exportedAt: new Date().toISOString(),
       settings,
       menu,
@@ -3098,7 +5012,7 @@
           throw new Error("Invalid backup file format.");
         }
         localStorage.setItem("pos_menu", JSON.stringify(data.menu));
-        localStorage.setItem("pos_menu_schema", "3");
+        localStorage.setItem("pos_menu_schema", "4");
         menu = loadMenu();
         if (data.settings && typeof data.settings === "object") {
           settings = data.settings;
@@ -3176,14 +5090,33 @@
     saveMenuAndRefresh();
   }
 
+  function populateEditorCategoryFilter() {
+    const sel = document.getElementById("editor-cat-filter");
+    if (!sel) return;
+    const prev = sel.value || "ALL";
+    sel.innerHTML = `<option value="ALL">All (${menu.length})</option>` +
+      CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
+    if (Array.from(sel.options).some(o => o.value === prev)) {
+      sel.value = prev;
+    }
+  }
+
   function renderEditor() {
     const container = document.getElementById("editor-list");
+    const searchVal = (document.getElementById("editor-search")?.value || "").trim().toLowerCase();
+    const catFilter = document.getElementById("editor-cat-filter")?.value || "ALL";
     container.innerHTML = "";
+
+    let shownCount = 0;
     menu.forEach((item, mIdx) => {
+      const currentCat = normalizeCategory(item.category);
+      if (catFilter !== "ALL" && currentCat !== catFilter) return;
+      if (searchVal && !item.name.toLowerCase().includes(searchVal) && !currentCat.toLowerCase().includes(searchVal)) return;
+
+      shownCount++;
       const box = document.createElement("div");
       box.className = "editor-item-card";
 
-      const currentCat = normalizeCategory(item.category);
       const catOptionsHtml = CATEGORIES.map(cat =>
         `<option value="${cat}" ${cat === currentCat ? "selected" : ""}>${cat}</option>`
       ).join("");
@@ -3198,10 +5131,10 @@
         ? proteins.map((p, pIdx) => `
             <span class="protein-tag">
               ${p}
-              <button type="button" title="Remove protein" onclick="removeItemProtein(${mIdx}, ${pIdx})">×</button>
+              <button type="button" title="Remove option" onclick="removeItemProtein(${mIdx}, ${pIdx})">×</button>
             </span>
           `).join("")
-        : `<span style="font-size:0.75rem; color:var(--muted);">None (no protein prompt)</span>`;
+        : `<span style="font-size:0.75rem; color:var(--muted);">None (no option prompt)</span>`;
 
       const availableProteins = STANDARD_PROTEINS.filter(p => !proteins.includes(p));
       const proteinSelectOptions = availableProteins.map(p => `<option value="${p}">${p}</option>`).join("");
@@ -3285,14 +5218,14 @@
         </div>
 
         <div class="editor-protein-box">
-          <div style="font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:5px;">Protein Options</div>
+          <div style="font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:5px;">Protein / Choice Options</div>
           <div class="protein-tag-list">${proteinTagsHtml}</div>
           ${availableProteins.length > 0 ? `
             <div style="display:flex; gap:6px;">
               <select id="add-protein-select-${mIdx}" style="padding:5px 8px; font-size:0.8rem;">
                 ${proteinSelectOptions}
               </select>
-              <button type="button" class="btn-mini" style="white-space:nowrap;" onclick="addItemProtein(${mIdx})">+ Protein</button>
+              <button type="button" class="btn-mini" style="white-space:nowrap;" onclick="addItemProtein(${mIdx})">+ Option</button>
             </div>
           ` : ""}
         </div>
@@ -3308,6 +5241,10 @@
       `;
       container.appendChild(box);
     });
+
+    if (shownCount === 0) {
+      container.innerHTML = `<div style="text-align:center; color:var(--muted); padding:20px; font-size:0.88rem;">No matching dishes found.</div>`;
+    }
   }
 
   function updateDishName(mIdx, val) {
@@ -3438,7 +5375,7 @@
   function resetDefaultMenu() {
     if (confirm("Reset all dishes, categories, portion sizes, and photos back to defaults?")) {
       menu = JSON.parse(JSON.stringify(DEFAULT_MENU));
-      localStorage.setItem("pos_menu_schema", "3");
+      localStorage.setItem("pos_menu_schema", "4");
       saveMenuAndRefresh();
     }
   }
