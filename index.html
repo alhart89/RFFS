@@ -498,21 +498,86 @@
     .btn-mini.del { color: var(--danger); border-color: #fecaca; margin-left: auto; }
 
     /* Editor Cards */
-    .editor-item-header {
-      display: flex;
-      justify-content: space-between;
+    .editor-item-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+    }
+    .editor-top-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
       align-items: center;
+      margin-bottom: 8px;
+    }
+    .editor-name-row {
+      display: grid;
+      grid-template-columns: 54px 1fr;
+      gap: 8px;
+    }
+    .editor-meta-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-bottom: 8px;
-      flex-wrap: wrap;
     }
-    .editor-cat-select {
-      width: auto;
-      min-width: 130px;
-      padding: 5px 8px;
-      font-size: 0.8rem;
-      font-weight: 600;
+    .editor-protein-box {
       background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+    .protein-tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .protein-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .protein-tag button {
+      background: none;
+      border: none;
+      color: #92400e;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+    .portion-editor-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+    }
+    .portion-row {
+      display: grid;
+      grid-template-columns: 1.4fr 0.85fr auto;
+      gap: 6px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .portion-add-row {
+      display: grid;
+      grid-template-columns: 1.4fr 0.85fr auto;
+      gap: 6px;
+      align-items: center;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
     }
 
     /* Photo Upload Controls in Editor */
@@ -520,7 +585,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       padding: 8px;
       background: #fff;
       border: 1px solid var(--border);
@@ -947,7 +1012,7 @@
 </div>
 
 <!-- MENU & SETTINGS EDITOR VIEW -->
-<div class="container view-section" id="edit-view" style="max-width:700px;">
+<div class="container view-section" id="edit-view" style="max-width:740px;">
   <div class="panel" style="margin-bottom:16px;">
     <h2>Business Receipt Header</h2>
     <div class="form-group">
@@ -963,7 +1028,7 @@
 
   <div class="panel" style="margin-bottom:16px;">
     <h2>Sync &amp; Backup (Menu + Transactions)</h2>
-    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">Export your menu prices, categories, photos, and full transaction history into a single backup file to transfer between devices or keep records.</p>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">Export your menu items, categories, portion sizes, photos, and full transaction history into a single backup file to transfer between devices.</p>
     <div class="backup-grid">
       <button type="button" class="btn-backup" onclick="exportBackup()">⬇️ Export Backup</button>
       <label class="btn-backup import">
@@ -974,8 +1039,11 @@
   </div>
 
   <div class="panel">
-    <h2>Edit Menu Categories, Prices &amp; Photos</h2>
-    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">Assign each dish to a register category (Main, Appetizer, BBQ, Dessert, Beverage, Extras), adjust prices, or upload photos from your phone.</p>
+    <h2>
+      <span>Menu Items, Portions &amp; Photos</span>
+      <button type="button" class="btn-sm" style="background:var(--success); border-color:var(--success);" onclick="openNewMenuItemModal()">+ Add New Menu Item</button>
+    </h2>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">Edit any dish's name, category, portion type (<strong>Trays</strong>, <strong>Pieces</strong>, or <strong>lbs</strong>), protein options, portion sizes, and prices. Changes save automatically.</p>
     <div id="editor-list"></div>
     <button class="btn-secondary" onclick="resetDefaultMenu()">Reset to Default Menu</button>
   </div>
@@ -990,7 +1058,42 @@
   <div style="background:var(--accent); padding:8px 14px; border-radius:8px; font-weight:700; font-size:0.9rem;">View Order ↑</div>
 </div>
 
-<!-- ITEM OPTION MODAL -->
+<!-- ADD NEW PERMANENT MENU ITEM MODAL -->
+<div class="modal-backdrop" id="new-menu-item-modal">
+  <div class="modal">
+    <h3>Add New Menu Item</h3>
+    <div class="form-group">
+      <label>Dish Name</label>
+      <input type="text" id="new-dish-name" placeholder="e.g., Kare-Kare, Halo-Halo, Lechon Kawali" />
+    </div>
+    <div style="display:grid; grid-template-columns: 70px 1fr; gap:8px;" class="form-group">
+      <div>
+        <label>Icon</label>
+        <input type="text" id="new-dish-emoji" value="🍽️" maxlength="4" style="text-align:center; font-size:1.1rem;" />
+      </div>
+      <div>
+        <label>Category</label>
+        <select id="new-dish-category"></select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Portion Type</label>
+      <select id="new-dish-portion-type">
+        <option value="Trays">Trays (Small, Half, Full Tray)</option>
+        <option value="Pieces">Pieces (25, 50, 75, 100 Pieces)</option>
+        <option value="lbs">lbs (1 lb – 8 lbs)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Protein Options (Optional — select any that apply)</label>
+      <div class="protein-pills" id="new-dish-proteins"></div>
+    </div>
+    <button class="btn-primary" onclick="confirmNewMenuItem()">Create Menu Item</button>
+    <button class="btn-secondary" onclick="closeModal('new-menu-item-modal')">Cancel</button>
+  </div>
+</div>
+
+<!-- ITEM OPTION MODAL (REGISTER) -->
 <div class="modal-backdrop" id="item-modal">
   <div class="modal">
     <h3 id="modal-item-name">Dish Name</h3>
@@ -999,7 +1102,7 @@
       <div class="protein-pills" id="modal-proteins"></div>
     </div>
     <div class="form-group">
-      <label id="modal-variant-label">Select Size / Quantity</label>
+      <label id="modal-variant-label">Select Portion</label>
       <div class="option-pills" id="modal-variants"></div>
     </div>
     <div class="form-group">
@@ -1028,10 +1131,10 @@
   </div>
 </div>
 
-<!-- CUSTOM ITEM MODAL -->
+<!-- CUSTOM ONE-OFF ITEM MODAL (REGISTER) -->
 <div class="modal-backdrop" id="custom-modal">
   <div class="modal">
-    <h3>Add Custom Menu Item</h3>
+    <h3>Add Custom One-Off Dish</h3>
     <div class="form-group">
       <label>Dish Name</label>
       <input type="text" id="custom-name" placeholder="e.g., Lechon Kawali (Half Tray)" />
@@ -1080,6 +1183,66 @@
 
 <script>
   const CATEGORIES = ["Main", "Appetizer", "BBQ", "Dessert", "Beverage", "Extras"];
+  const PORTION_TYPES = ["Trays", "Pieces", "lbs"];
+  const STANDARD_PROTEINS = ["Pork", "Chicken", "Beef", "Squid", "Shrimp", "Fish", "Vegetable"];
+
+  // Preexisting variety presets per portion type
+  const PORTION_PRESETS = {
+    Trays: [
+      { label: "Small Tray", price: 35 },
+      { label: "Half Tray", price: 55 },
+      { label: "Full Tray", price: 95 }
+    ],
+    Pieces: [
+      { label: "10 Pieces", price: 20 },
+      { label: "20 Pieces", price: 38 },
+      { label: "25 Pieces", price: 25 },
+      { label: "30 Pieces", price: 55 },
+      { label: "40 Pieces", price: 72 },
+      { label: "50 Pieces", price: 45 },
+      { label: "60 Pieces", price: 108 },
+      { label: "70 Pieces", price: 125 },
+      { label: "75 Pieces", price: 65 },
+      { label: "80 Pieces", price: 142 },
+      { label: "90 Pieces", price: 160 },
+      { label: "100 Pieces", price: 85 }
+    ],
+    lbs: [
+      { label: "1 lb", price: 18 },
+      { label: "2 lbs", price: 35 },
+      { label: "3 lbs", price: 52 },
+      { label: "4 lbs", price: 68 },
+      { label: "5 lbs", price: 85 },
+      { label: "6 lbs", price: 100 },
+      { label: "7 lbs", price: 115 },
+      { label: "8 lbs", price: 130 }
+    ]
+  };
+
+  // Starter presets when switching a dish's portion type or creating a new dish
+  const NEW_PORTION_DEFAULTS = {
+    Trays: [
+      { label: "Small Tray", price: 35 },
+      { label: "Half Tray", price: 55 },
+      { label: "Full Tray", price: 95 }
+    ],
+    Pieces: [
+      { label: "25 Pieces", price: 25 },
+      { label: "50 Pieces", price: 45 },
+      { label: "75 Pieces", price: 65 },
+      { label: "100 Pieces", price: 85 }
+    ],
+    lbs: [
+      { label: "1 lb", price: 18 },
+      { label: "2 lbs", price: 35 },
+      { label: "3 lbs", price: 52 },
+      { label: "4 lbs", price: 68 },
+      { label: "5 lbs", price: 85 },
+      { label: "6 lbs", price: 100 },
+      { label: "7 lbs", price: 115 },
+      { label: "8 lbs", price: 130 }
+    ]
+  };
 
   const DEFAULT_MENU = [
     {
@@ -1089,7 +1252,7 @@
       emoji: "🍲",
       photo: "",
       proteins: ["Pork", "Chicken", "Beef", "Squid"],
-      type: "Tray Size",
+      portionType: "Trays",
       variants: [
         { label: "Small Tray", price: 35 },
         { label: "Half Tray", price: 55 },
@@ -1103,7 +1266,7 @@
       emoji: "🥟",
       photo: "",
       proteins: ["Pork", "Chicken", "Beef"],
-      type: "Piece Count",
+      portionType: "Pieces",
       variants: [
         { label: "25 Pieces", price: 25 },
         { label: "50 Pieces", price: 45 },
@@ -1118,7 +1281,7 @@
       emoji: "🍢",
       photo: "",
       proteins: ["Pork", "Chicken"],
-      type: "Piece Count",
+      portionType: "Pieces",
       variants: [
         { label: "10 Pieces", price: 20 },
         { label: "20 Pieces", price: 38 },
@@ -1138,7 +1301,8 @@
       category: "Main",
       emoji: "🍜",
       photo: "",
-      type: "Tray Size",
+      proteins: [],
+      portionType: "Trays",
       variants: [
         { label: "Small Tray", price: 30 },
         { label: "Half Tray", price: 45 },
@@ -1151,7 +1315,8 @@
       category: "Main",
       emoji: "🍝",
       photo: "",
-      type: "Tray Size",
+      proteins: [],
+      portionType: "Trays",
       variants: [
         { label: "Small Tray", price: 35 },
         { label: "Half Tray", price: 50 },
@@ -1164,7 +1329,8 @@
       category: "Main",
       emoji: "🥩",
       photo: "",
-      type: "Weight (lbs)",
+      proteins: [],
+      portionType: "lbs",
       variants: [
         { label: "1 lb", price: 18 },
         { label: "2 lbs", price: 35 },
@@ -1182,7 +1348,8 @@
       category: "Main",
       emoji: "🥦",
       photo: "",
-      type: "Tray Size",
+      proteins: [],
+      portionType: "Trays",
       variants: [
         { label: "Small Tray", price: 30 },
         { label: "Half Tray", price: 45 },
@@ -1199,39 +1366,43 @@
     return fallback || "Main";
   }
 
-  function loadSyncedMenu() {
-    const saved = JSON.parse(localStorage.getItem("pos_menu"));
-    if (!saved || !Array.isArray(saved)) {
-      return JSON.parse(JSON.stringify(DEFAULT_MENU));
+  function normalizePortionType(rawType, variants) {
+    if (rawType) {
+      const lower = String(rawType).trim().toLowerCase();
+      if (lower.includes("tray")) return "Trays";
+      if (lower.includes("piece")) return "Pieces";
+      if (lower.includes("lb") || lower.includes("weight")) return "lbs";
     }
-    const savedMap = new Map(saved.map(item => [item.id, item]));
-    const merged = DEFAULT_MENU.map(defItem => {
-      const oldItem = savedMap.get(defItem.id);
-      if (!oldItem) return JSON.parse(JSON.stringify(defItem));
-      const oldVariantPrices = new Map((oldItem.variants || []).map(v => [v.label, v.price]));
-      return {
-        ...JSON.parse(JSON.stringify(defItem)),
-        category: normalizeCategory(oldItem.category, defItem.category),
-        photo: oldItem.photo || "",
-        variants: defItem.variants.map(v => ({
-          label: v.label,
-          price: oldVariantPrices.has(v.label) ? oldVariantPrices.get(v.label) : v.price
-        }))
-      };
-    });
-    saved.forEach(oldItem => {
-      if (!DEFAULT_MENU.some(d => d.id === oldItem.id)) {
-        merged.push({
-          ...oldItem,
-          category: normalizeCategory(oldItem.category, "Main")
-        });
-      }
-    });
-    localStorage.setItem("pos_menu", JSON.stringify(merged));
-    return merged;
+    const firstLabel = (variants && variants[0] && variants[0].label || "").toLowerCase();
+    if (firstLabel.includes("piece")) return "Pieces";
+    if (firstLabel.includes("lb")) return "lbs";
+    return "Trays";
   }
 
-  let menu = loadSyncedMenu();
+  function loadMenu() {
+    const saved = JSON.parse(localStorage.getItem("pos_menu"));
+    if (!saved || !Array.isArray(saved) || saved.length === 0) {
+      const initial = JSON.parse(JSON.stringify(DEFAULT_MENU));
+      localStorage.setItem("pos_menu", JSON.stringify(initial));
+      return initial;
+    }
+    const normalized = saved.map(item => ({
+      id: item.id || ("dish-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6)),
+      name: item.name || "Unnamed Dish",
+      category: normalizeCategory(item.category, "Main"),
+      emoji: item.emoji || "🍽️",
+      photo: item.photo || "",
+      proteins: Array.isArray(item.proteins) ? item.proteins : [],
+      portionType: normalizePortionType(item.portionType || item.type, item.variants),
+      variants: Array.isArray(item.variants) && item.variants.length > 0
+        ? item.variants.map(v => ({ label: String(v.label), price: Math.max(0, Number(v.price) || 0) }))
+        : [{ label: "Small Tray", price: 35 }]
+    }));
+    localStorage.setItem("pos_menu", JSON.stringify(normalized));
+    return normalized;
+  }
+
+  let menu = loadMenu();
   let settings = JSON.parse(localStorage.getItem("pos_settings")) || {
     name: "Ramila's Catering POS",
     sub: "Thank you for your order!"
@@ -1253,6 +1424,14 @@
   let customHasRequest = "No";
   let salesTimeframe = "day";
   let editingTxnId = null;
+  let newDishSelectedProteins = new Set();
+
+  function saveMenuAndRefresh() {
+    localStorage.setItem("pos_menu", JSON.stringify(menu));
+    renderCategoryBar();
+    renderMenu();
+    renderEditor();
+  }
 
   function formatTxnId(num) {
     return "TXN-" + String(num).padStart(4, "0");
@@ -1377,7 +1556,8 @@
   }
 
   function createMenuCardElement(item, globalIndex) {
-    const minPrice = Math.min(...item.variants.map(v => v.price));
+    const prices = item.variants.map(v => Number(v.price) || 0);
+    const minPrice = prices.length ? Math.min(...prices) : 0;
     const proteinHint = Array.isArray(item.proteins) && item.proteins.length
       ? ` • ${item.proteins.join("/")}`
       : "";
@@ -1427,7 +1607,7 @@
       });
 
       if (!renderedAny) {
-        wrap.innerHTML = `<div style="text-align:center; color:var(--muted); padding:24px;">No menu items configured.</div>`;
+        wrap.innerHTML = `<div style="text-align:center; color:var(--muted); padding:24px;">No menu items configured. Add items in the <strong>Menu</strong> tab.</div>`;
       }
     } else {
       const itemsInCat = menu
@@ -1435,7 +1615,7 @@
         .filter(entry => normalizeCategory(entry.item.category) === activeCategoryFilter);
 
       if (itemsInCat.length === 0) {
-        wrap.innerHTML = `<div style="text-align:center; color:var(--muted); padding:28px 14px; background:var(--surface); border:1px dashed var(--border); border-radius:12px; font-size:0.88rem;">No items assigned to <strong>${activeCategoryFilter}</strong> yet.<br/>Assign dishes to this category in the <strong>Menu</strong> tab.</div>`;
+        wrap.innerHTML = `<div style="text-align:center; color:var(--muted); padding:28px 14px; background:var(--surface); border:1px dashed var(--border); border-radius:12px; font-size:0.88rem;">No items assigned to <strong>${activeCategoryFilter}</strong> yet.<br/>Add or assign dishes in the <strong>Menu</strong> tab.</div>`;
         return;
       }
 
@@ -1543,7 +1723,9 @@
     selectedVariantIdx = 0;
     selectedProteinIdx = 0;
     document.getElementById("modal-item-name").textContent = activeItem.name;
-    document.getElementById("modal-variant-label").textContent = `Select ${activeItem.type}`;
+    const pType = normalizePortionType(activeItem.portionType, activeItem.variants);
+    const labelMap = { Trays: "Tray Size", Pieces: "Piece Count", lbs: "Weight (lbs)" };
+    document.getElementById("modal-variant-label").textContent = `Select ${labelMap[pType] || "Portion"}`;
     document.getElementById("modal-qty").value = 1;
     setModalHasRequest("No");
     renderProteinPills();
@@ -2378,7 +2560,7 @@
     document.getElementById(id).classList.remove("open");
   }
 
-  /* Menu & Settings Editor */
+  /* ================= MENU & SETTINGS EDITOR ================= */
   function saveSettings() {
     settings.name = document.getElementById("cfg-name").value.trim() || "Ramila's Catering POS";
     settings.sub = document.getElementById("cfg-sub").value.trim();
@@ -2389,7 +2571,7 @@
 
   function exportBackup() {
     const payload = {
-      version: 10,
+      version: 11,
       exportedAt: new Date().toISOString(),
       settings,
       menu,
@@ -2420,7 +2602,7 @@
           throw new Error("Invalid backup file format.");
         }
         localStorage.setItem("pos_menu", JSON.stringify(data.menu));
-        menu = loadSyncedMenu();
+        menu = loadMenu();
         if (data.settings && typeof data.settings === "object") {
           settings = data.settings;
         }
@@ -2444,45 +2626,159 @@
     reader.readAsText(file);
   }
 
+  function openNewMenuItemModal() {
+    document.getElementById("new-dish-name").value = "";
+    document.getElementById("new-dish-emoji").value = "🍽️";
+    const catSelect = document.getElementById("new-dish-category");
+    catSelect.innerHTML = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
+    document.getElementById("new-dish-portion-type").value = "Trays";
+    newDishSelectedProteins = new Set();
+    renderNewDishProteinPills();
+    document.getElementById("new-menu-item-modal").classList.add("open");
+  }
+
+  function renderNewDishProteinPills() {
+    const container = document.getElementById("new-dish-proteins");
+    container.innerHTML = "";
+    STANDARD_PROTEINS.forEach(p => {
+      const pill = document.createElement("div");
+      pill.className = "pill" + (newDishSelectedProteins.has(p) ? " selected" : "");
+      pill.textContent = p;
+      pill.onclick = () => {
+        if (newDishSelectedProteins.has(p)) {
+          newDishSelectedProteins.delete(p);
+        } else {
+          newDishSelectedProteins.add(p);
+        }
+        renderNewDishProteinPills();
+      };
+      container.appendChild(pill);
+    });
+  }
+
+  function confirmNewMenuItem() {
+    const name = document.getElementById("new-dish-name").value.trim();
+    if (!name) return alert("Please enter a dish name.");
+    const emoji = document.getElementById("new-dish-emoji").value.trim() || "🍽️";
+    const category = normalizeCategory(document.getElementById("new-dish-category").value);
+    const portionType = document.getElementById("new-dish-portion-type").value;
+    const starterVariants = JSON.parse(JSON.stringify(NEW_PORTION_DEFAULTS[portionType] || NEW_PORTION_DEFAULTS.Trays));
+
+    menu.push({
+      id: "dish-" + Date.now(),
+      name,
+      category,
+      emoji,
+      photo: "",
+      proteins: Array.from(newDishSelectedProteins),
+      portionType,
+      variants: starterVariants
+    });
+
+    closeModal("new-menu-item-modal");
+    saveMenuAndRefresh();
+  }
+
   function renderEditor() {
     const container = document.getElementById("editor-list");
     container.innerHTML = "";
     menu.forEach((item, mIdx) => {
       const box = document.createElement("div");
-      box.style.cssText = "border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px; background:#f8fafc;";
-      
+      box.className = "editor-item-card";
+
       const currentCat = normalizeCategory(item.category);
       const catOptionsHtml = CATEGORIES.map(cat =>
         `<option value="${cat}" ${cat === currentCat ? "selected" : ""}>${cat}</option>`
       ).join("");
 
-      const proteinNote = Array.isArray(item.proteins) && item.proteins.length
-        ? `<div style="font-size:0.75rem; color:var(--muted); margin-bottom:6px;">Proteins: ${item.proteins.join(", ")}</div>`
-        : "";
+      const currentPortionType = normalizePortionType(item.portionType, item.variants);
+      const portionTypeOptionsHtml = PORTION_TYPES.map(pt =>
+        `<option value="${pt}" ${pt === currentPortionType ? "selected" : ""}>${pt}</option>`
+      ).join("");
 
-      let variantsHtml = item.variants.map((v, vIdx) => `
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
-          <span style="font-size:0.85rem;">${v.label}</span>
-          <input type="number" step="0.5" value="${v.price}" style="width:90px; padding:4px 8px;"
-            onchange="updatePrice(${mIdx}, ${vIdx}, this.value)" />
-        </div>
-      `).join("");
+      // Protein tags & add control
+      const proteins = Array.isArray(item.proteins) ? item.proteins : [];
+      const proteinTagsHtml = proteins.length > 0
+        ? proteins.map((p, pIdx) => `
+            <span class="protein-tag">
+              ${p}
+              <button type="button" title="Remove protein" onclick="removeItemProtein(${mIdx}, ${pIdx})">×</button>
+            </span>
+          `).join("")
+        : `<span style="font-size:0.75rem; color:var(--muted);">None (no protein prompt)</span>`;
+
+      const availableProteins = STANDARD_PROTEINS.filter(p => !proteins.includes(p));
+      const proteinSelectOptions = availableProteins.map(p => `<option value="${p}">${p}</option>`).join("");
+
+      // Existing portion rows (using preexisting variety choices for the selected portionType)
+      const presetList = PORTION_PRESETS[currentPortionType] || PORTION_PRESETS.Trays;
+      const usedLabels = new Set(item.variants.map(v => v.label));
+
+      const variantsHtml = item.variants.map((v, vIdx) => {
+        const optionChoices = presetList.map(p =>
+          `<option value="${p.label}" ${p.label === v.label ? "selected" : ""}>${p.label}</option>`
+        );
+        if (!presetList.some(p => p.label === v.label)) {
+          optionChoices.unshift(`<option value="${v.label}" selected>${v.label}</option>`);
+        }
+
+        return `
+          <div class="portion-row">
+            <select style="padding:5px 8px; font-size:0.82rem;" onchange="changePortionLabel(${mIdx}, ${vIdx}, this.value)">
+              ${optionChoices.join("")}
+            </select>
+            <input type="number" step="0.5" min="0" value="${v.price}" style="padding:5px 8px; font-size:0.82rem;"
+              onchange="updatePrice(${mIdx}, ${vIdx}, this.value)" />
+            <button type="button" class="btn-mini del" style="margin-left:0; padding:5px 8px;"
+              onclick="removePortionOption(${mIdx}, ${vIdx})" title="Remove portion">−</button>
+          </div>
+        `;
+      }).join("");
+
+      // Available preexisting portion varieties to add
+      const remainingPresets = presetList.filter(p => !usedLabels.has(p.label));
+      const addPortionBarHtml = remainingPresets.length > 0
+        ? `
+          <div class="portion-add-row">
+            <select id="add-portion-select-${mIdx}" style="padding:5px 8px; font-size:0.82rem;">
+              ${remainingPresets.map(p => `<option value="${p.label}">${p.label}</option>`).join("")}
+            </select>
+            <input type="number" id="add-portion-price-${mIdx}" step="0.5" min="0" value="${remainingPresets[0].price}" placeholder="Price" style="padding:5px 8px; font-size:0.82rem;" />
+            <button type="button" class="btn-mini print" style="padding:5px 10px;" onclick="addPortionOption(${mIdx})">+ Add</button>
+          </div>
+        `
+        : `<div style="font-size:0.74rem; color:var(--muted); margin-top:8px;">All ${currentPortionType} portion sizes added.</div>`;
 
       const previewHtml = item.photo
         ? `<img src="${item.photo}" class="thumb-preview" alt="${item.name}" />`
-        : `<div class="thumb-preview">${item.emoji}</div>`;
+        : `<div class="thumb-preview">${item.emoji || "🍽️"}</div>`;
 
       box.innerHTML = `
-        <div class="editor-item-header">
-          <div style="font-weight:700;">${item.name}</div>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <label style="font-size:0.75rem; font-weight:600; color:var(--muted);">Category:</label>
-            <select class="editor-cat-select" onchange="updateCategory(${mIdx}, this.value)">
+        <div class="editor-top-grid">
+          <div class="editor-name-row">
+            <input type="text" value="${item.emoji || "🍽️"}" maxlength="4" style="text-align:center; font-size:1.05rem; padding:6px;"
+              onchange="updateDishEmoji(${mIdx}, this.value)" title="Dish Icon" />
+            <input type="text" value="${item.name}" style="font-weight:700; padding:6px 10px;"
+              onchange="updateDishName(${mIdx}, this.value)" placeholder="Dish Name" />
+          </div>
+          <button type="button" class="btn-mini del" onclick="deleteMenuItem(${mIdx})">Delete Dish</button>
+        </div>
+
+        <div class="editor-meta-row">
+          <div class="field-wrap">
+            <label>Category</label>
+            <select onchange="updateCategory(${mIdx}, this.value)">
               ${catOptionsHtml}
             </select>
           </div>
+          <div class="field-wrap">
+            <label>Portion Type</label>
+            <select onchange="updatePortionType(${mIdx}, this.value)">
+              ${portionTypeOptionsHtml}
+            </select>
+          </div>
         </div>
-        ${proteinNote}
+
         <div class="photo-upload-row">
           ${previewHtml}
           <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
@@ -2493,17 +2789,107 @@
             ${item.photo ? `<button type="button" class="clear-photo-btn" onclick="clearPhoto(${mIdx})">Remove</button>` : ""}
           </div>
         </div>
-        ${variantsHtml}
+
+        <div class="editor-protein-box">
+          <div style="font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:5px;">Protein Options</div>
+          <div class="protein-tag-list">${proteinTagsHtml}</div>
+          ${availableProteins.length > 0 ? `
+            <div style="display:flex; gap:6px;">
+              <select id="add-protein-select-${mIdx}" style="padding:5px 8px; font-size:0.8rem;">
+                ${proteinSelectOptions}
+              </select>
+              <button type="button" class="btn-mini" style="white-space:nowrap;" onclick="addItemProtein(${mIdx})">+ Protein</button>
+            </div>
+          ` : ""}
+        </div>
+
+        <div class="portion-editor-box">
+          <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:700; color:var(--muted);">
+            <span>${currentPortionType} Sizes</span>
+            <span>Price ($)</span>
+          </div>
+          ${variantsHtml}
+          ${addPortionBarHtml}
+        </div>
       `;
       container.appendChild(box);
     });
   }
 
+  function updateDishName(mIdx, val) {
+    const trimmed = val.trim();
+    if (!trimmed) return;
+    menu[mIdx].name = trimmed;
+    saveMenuAndRefresh();
+  }
+
+  function updateDishEmoji(mIdx, val) {
+    menu[mIdx].emoji = val.trim() || "🍽️";
+    saveMenuAndRefresh();
+  }
+
   function updateCategory(mIdx, newCat) {
     menu[mIdx].category = normalizeCategory(newCat);
-    localStorage.setItem("pos_menu", JSON.stringify(menu));
-    renderCategoryBar();
-    renderMenu();
+    saveMenuAndRefresh();
+  }
+
+  function updatePortionType(mIdx, newType) {
+    if (!PORTION_TYPES.includes(newType)) return;
+    menu[mIdx].portionType = newType;
+    menu[mIdx].variants = JSON.parse(JSON.stringify(NEW_PORTION_DEFAULTS[newType]));
+    saveMenuAndRefresh();
+  }
+
+  function changePortionLabel(mIdx, vIdx, newLabel) {
+    const pType = normalizePortionType(menu[mIdx].portionType, menu[mIdx].variants);
+    const preset = (PORTION_PRESETS[pType] || []).find(p => p.label === newLabel);
+    menu[mIdx].variants[vIdx].label = newLabel;
+    if (preset) {
+      menu[mIdx].variants[vIdx].price = preset.price;
+    }
+    saveMenuAndRefresh();
+  }
+
+  function addPortionOption(mIdx) {
+    const sel = document.getElementById(`add-portion-select-${mIdx}`);
+    const priceInp = document.getElementById(`add-portion-price-${mIdx}`);
+    if (!sel) return;
+    const label = sel.value;
+    const price = Math.max(0, parseFloat(priceInp.value) || 0);
+    if (menu[mIdx].variants.some(v => v.label === label)) return;
+    menu[mIdx].variants.push({ label, price });
+    saveMenuAndRefresh();
+  }
+
+  function removePortionOption(mIdx, vIdx) {
+    if (menu[mIdx].variants.length <= 1) {
+      return alert("Each menu item needs at least one portion option.");
+    }
+    menu[mIdx].variants.splice(vIdx, 1);
+    saveMenuAndRefresh();
+  }
+
+  function addItemProtein(mIdx) {
+    const sel = document.getElementById(`add-protein-select-${mIdx}`);
+    if (!sel) return;
+    const protein = sel.value;
+    if (!Array.isArray(menu[mIdx].proteins)) menu[mIdx].proteins = [];
+    if (!menu[mIdx].proteins.includes(protein)) {
+      menu[mIdx].proteins.push(protein);
+      saveMenuAndRefresh();
+    }
+  }
+
+  function removeItemProtein(mIdx, pIdx) {
+    menu[mIdx].proteins.splice(pIdx, 1);
+    saveMenuAndRefresh();
+  }
+
+  function deleteMenuItem(mIdx) {
+    const dishName = menu[mIdx].name;
+    if (!confirm(`Delete "${dishName}" from the menu?`)) return;
+    menu.splice(mIdx, 1);
+    saveMenuAndRefresh();
   }
 
   function handlePhotoUpload(mIdx, input) {
@@ -2534,9 +2920,7 @@
 
         try {
           menu[mIdx].photo = canvas.toDataURL("image/jpeg", 0.78);
-          localStorage.setItem("pos_menu", JSON.stringify(menu));
-          renderMenu();
-          renderEditor();
+          saveMenuAndRefresh();
         } catch (err) {
           alert("Storage limit reached. Try removing an unused photo first.");
         }
@@ -2548,9 +2932,7 @@
 
   function clearPhoto(mIdx) {
     menu[mIdx].photo = "";
-    localStorage.setItem("pos_menu", JSON.stringify(menu));
-    renderMenu();
-    renderEditor();
+    saveMenuAndRefresh();
   }
 
   function updatePrice(mIdx, vIdx, val) {
@@ -2560,12 +2942,9 @@
   }
 
   function resetDefaultMenu() {
-    if (confirm("Reset all categories, prices, and photos back to defaults?")) {
+    if (confirm("Reset all dishes, categories, portion sizes, and photos back to defaults?")) {
       menu = JSON.parse(JSON.stringify(DEFAULT_MENU));
-      localStorage.setItem("pos_menu", JSON.stringify(menu));
-      renderCategoryBar();
-      renderMenu();
-      renderEditor();
+      saveMenuAndRefresh();
     }
   }
 
