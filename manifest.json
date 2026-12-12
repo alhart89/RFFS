@@ -1,15 +1,16 @@
 {
-  "name": "Ramila's Filipino Food Services",
-  "short_name": "RFFS POS",
+  "name": "Ramila's Catering POS",
+  "short_name": "Ramila's POS",
   "start_url": "/RFFS/",
   "display": "standalone",
   "background_color": "#1e293b",
   "theme_color": "#1e293b",
- "icons": [
-  {
-    "src": "icon-512.png",
-    "sizes": "512x512",
-    "type": "image/png",
-    "purpose": "any"
-  }
-]
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
