@@ -5247,7 +5247,8 @@
   }
 
   init();
-</script> <script>
+</script>
+<script>
   function hideSplash() {
     const splash = document.getElementById("app-splash");
     if (!splash || splash.dataset.hidden) return;
@@ -5257,6 +5258,9 @@
   }
   window.addEventListener("load", () => setTimeout(hideSplash, 500));
   setTimeout(hideSplash, 2500);
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js");
+  }
 </script>
 </body>
 </html>
