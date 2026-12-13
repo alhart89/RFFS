@@ -1068,7 +1068,7 @@
 
       <div class="field-wrap">
         <label>Phone Number</label>
-        <input type="tel" id="cust-phone" placeholder="(555) 555-5555" />
+        <input type="tel" id="cust-phone" placeholder="(555) 555-5555" oninput="handlePhoneInput(this)" />
       </div>
 
       <div class="field-wrap full">
@@ -1188,6 +1188,10 @@
       <div class="total-row">
         <span>Delivery / Fee ($)</span>
         <input type="number" id="delivery-fee" value="0" min="0" step="1" style="width:75px; padding:4px 6px; text-align:right;" onchange="renderCart()" />
+      </div>
+      <div class="total-row">
+        <span>Tip ($)</span>
+        <input type="number" id="tip-amount" value="0" min="0" step="0.50" style="width:75px; padding:4px 6px; text-align:right;" oninput="renderCart()" onchange="renderCart()" />
       </div>
       <div class="total-row" id="order-total-row" style="display:none; font-weight:700;">
         <span>Order Total</span>
@@ -1594,6 +1598,28 @@
       variants: [{ label: "Small Tray", price: 30 }, { label: "Medium Tray", price: 60 }, { label: "Full Tray", price: 120 }]
     }
   ];
+
+  function formatPhoneNumber(raw) {
+    let digits = String(raw || "").replace(/\D/g, "");
+    if (digits.length > 11) digits = digits.slice(0, 11);
+    if (digits.length === 0) return "";
+    if (digits.startsWith("1") && digits.length > 10) {
+      const rest = digits.slice(1);
+      if (rest.length <= 3) return `1 (${rest}`;
+      if (rest.length <= 6) return `1 (${rest.slice(0, 3)}) ${rest.slice(3)}`;
+      return `1 (${rest.slice(0, 3)}) ${rest.slice(3, 6)}-${rest.slice(6)}`;
+    }
+    if (digits.length <= 3) return `(${digits}`;
+    if (digits.length <= 6) return `(${digits.slice(0, 3)}) ${digits.slice(3)}`;
+    return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+  }
+
+  function handlePhoneInput(input) {
+    const formatted = formatPhoneNumber(input.value);
+    if (input.value !== formatted) {
+      input.value = formatted;
+    }
+  }
 
   function normalizeCategory(cat, fallback) {
     const defaultCat = (fallback && fallback.toLowerCase() !== "mains" && fallback.toLowerCase() !== "main")
@@ -2309,6 +2335,7 @@
     document.getElementById("del-gate-code").value = "";
     document.getElementById("tax-rate").value = "0";
     document.getElementById("delivery-fee").value = "0";
+    document.getElementById("tip-amount").value = "0";
     setHasSpecialInstructions("No");
     setIsPrepaid("No");
     setHasGateCode("No");
@@ -2352,7 +2379,7 @@
     setUber(txn.isUber === "Yes" ? "Yes" : "No");
 
     document.getElementById("cust-name").value = txn.custName === "Walk-in / Guest" ? "" : (txn.custName || "");
-    document.getElementById("cust-phone").value = txn.custPhone || "";
+    document.getElementById("cust-phone").value = formatPhoneNumber(txn.custPhone || "");
     document.getElementById("cust-date").value = txn.pickupDate || "";
     updateDayOfWeek();
     if (!document.getElementById("cust-day").value && txn.pickupDay) {
@@ -2399,6 +2426,7 @@
     const inferredTaxRate = sub > 0 && taxAmt > 0 ? Number(((taxAmt / sub) * 100).toFixed(2)) : 0;
     document.getElementById("tax-rate").value = inferredTaxRate;
     document.getElementById("delivery-fee").value = Number(txn.delivery) || 0;
+    document.getElementById("tip-amount").value = Number(txn.tip) || 0;
 
     cart = JSON.parse(JSON.stringify(txn.items || []));
 
@@ -2418,13 +2446,14 @@
     const subtotal = cart.reduce((sum, item) => sum + getItemLineTotal(item), 0);
     const taxRate = parseFloat(document.getElementById("tax-rate").value) || 0;
     const delivery = parseFloat(document.getElementById("delivery-fee").value) || 0;
+    const tip = Math.max(0, parseFloat(document.getElementById("tip-amount").value) || 0);
     const tax = subtotal * (taxRate / 100);
-    const grossTotal = subtotal + tax + delivery;
+    const grossTotal = subtotal + tax + delivery + tip;
     const prepaidAmount = isPrepaid === "Yes"
       ? Math.max(0, parseFloat(document.getElementById("prepaid-amount").value) || 0)
       : 0;
     const balanceDue = Math.max(0, grossTotal - prepaidAmount);
-    return { subtotal, tax, delivery, grossTotal, prepaidAmount, balanceDue };
+    return { subtotal, tax, delivery, tip, grossTotal, prepaidAmount, balanceDue };
   }
 
   function renderCart() {
@@ -2527,6 +2556,7 @@
       `;
     }
 
+    const tipAmt = Number(txn.tip) || 0;
     const gross = Number(txn.grossTotal != null ? txn.grossTotal : txn.total) || 0;
     const prepaidAmt = txn.isPrepaid === "Yes" ? (Number(txn.prepaidAmount) || 0) : 0;
     const due = txn.balanceDue != null ? Number(txn.balanceDue) : Math.max(0, gross - prepaidAmt);
@@ -2569,7 +2599,7 @@
       <div class="r-divider"></div>
       <div>Order Placed: ${txn.date}${txn.editedAt ? " (UPDATED)" : ""}</div>
       <div>Customer: ${txn.custName}</div>
-      ${txn.custPhone ? `<div>Phone: ${txn.custPhone}</div>` : ""}
+      ${txn.custPhone ? `<div>Phone: ${formatPhoneNumber(txn.custPhone)}</div>` : ""}
       ${scheduleStr ? `<div class="r-bold">${txn.orderType}: ${scheduleStr}</div>` : ""}
       ${addressHtml}
       ${specialInstHtml}
@@ -2579,6 +2609,7 @@
       <div class="r-row"><span>Subtotal:</span><span>$${txn.subtotal.toFixed(2)}</span></div>
       ${txn.tax > 0 ? `<div class="r-row"><span>Tax:</span><span>$${txn.tax.toFixed(2)}</span></div>` : ""}
       ${txn.delivery > 0 ? `<div class="r-row"><span>Delivery/Fee:</span><span>$${txn.delivery.toFixed(2)}</span></div>` : ""}
+      ${tipAmt > 0 ? `<div class="r-row"><span>Tip:</span><span>$${tipAmt.toFixed(2)}</span></div>` : ""}
       ${prepaidReceiptHtml}
       <div class="r-row r-bold" style="font-size:15px; margin-top:4px;"><span>${prepaidAmt > 0 ? "BALANCE DUE:" : "TOTAL DUE:"}</span><span>$${due.toFixed(2)}</span></div>
       <div class="r-divider"></div>
@@ -2607,7 +2638,7 @@
       ? document.getElementById("order-special-instructions").value.trim()
       : "";
 
-    const { subtotal, tax, delivery, grossTotal, prepaidAmount, balanceDue } = calculateTotals();
+    const { subtotal, tax, delivery, tip, grossTotal, prepaidAmount, balanceDue } = calculateTotals();
     const prepaidType = isPrepaid === "Yes" ? document.getElementById("prepaid-type").value : "";
 
     const isUpdate = editingTxnIdx !== -1 && transactions[editingTxnIdx];
@@ -2622,7 +2653,7 @@
       orderType,
       isUber,
       custName: document.getElementById("cust-name").value.trim() || "Walk-in / Guest",
-      custPhone: document.getElementById("cust-phone").value.trim(),
+      custPhone: formatPhoneNumber(document.getElementById("cust-phone").value.trim()),
       pickupDate,
       pickupDay,
       pickupExactTime,
@@ -2637,6 +2668,7 @@
       subtotal,
       tax,
       delivery,
+      tip,
       grossTotal,
       balanceDue,
       total: grossTotal
@@ -2775,6 +2807,7 @@
         return `<div>${i.qty}x ${i.name} (${optLabel})${extraTag} — $${lineTotal.toFixed(2)}${i.note ? ` <em style="color:var(--accent-hover);">[${i.note}]</em>` : ""}</div>`;
       }).join("");
       const addrLines = t.orderType === "Delivery" && t.deliveryAddress ? formatAddressLines(t.deliveryAddress) : [];
+      const tipAmt = Number(t.tip) || 0;
       const gross = Number(t.grossTotal != null ? t.grossTotal : t.total) || 0;
       const prepaidAmt = t.isPrepaid === "Yes" ? (Number(t.prepaidAmount) || 0) : 0;
       const due = t.balanceDue != null ? Number(t.balanceDue) : Math.max(0, gross - prepaidAmt);
@@ -2810,7 +2843,8 @@
           </div>
         </div>
         <div class="history-meta">
-          ${t.custPhone ? `📞 ${t.custPhone} • ` : ""}Placed: ${t.date} ${scheduleStr ? `• ${t.orderType}: <strong>${scheduleStr}</strong>` : ""}
+          ${t.custPhone ? `📞 ${formatPhoneNumber(t.custPhone)} • ` : ""}Placed: ${t.date} ${scheduleStr ? `• ${t.orderType}: <strong>${scheduleStr}</strong>` : ""}
+          ${tipAmt > 0 ? `<br/>💝 <strong>Tip:</strong> $${tipAmt.toFixed(2)}` : ""}
           ${t.closedAt ? `<br/><span style="color:var(--success); font-weight:600;">Closed: ${t.closedAt}</span>` : ""}
           ${t.editedAt ? `<br/><span style="color:var(--edit-blue); font-weight:600;">Updated: ${t.editedAt}</span>` : ""}
           ${addrLines.length ? `<br/>📍 ${addrLines.join(" • ")}` : ""}
@@ -3113,7 +3147,7 @@
 
   function exportBackup() {
     const payload = {
-      version: 21,
+      version: 22,
       exportedAt: new Date().toISOString(),
       settings,
       menu,
