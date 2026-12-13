@@ -28,6 +28,7 @@
       --success: #16a34a;
       --edit-blue: #2563eb;
       --radius: 12px;
+      --header-h: 54px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -38,7 +39,7 @@
       background: var(--bg);
       color: var(--text);
     }
-    body { padding-bottom: 90px; }
+    body { padding-top: var(--header-h); padding-bottom: 90px; }
 
     /* Splash / Loading Screen */
     #splash-screen {
@@ -93,10 +94,13 @@
     header {
       background: var(--primary);
       color: #fff;
-      padding: 12px 12px;
-      position: sticky;
+      padding: 10px 12px;
+      min-height: var(--header-h);
+      position: fixed;
       top: 0;
-      z-index: 20;
+      left: 0;
+      right: 0;
+      z-index: 40;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -1500,7 +1504,7 @@
 <script>
   const ORDER_STATUSES = ["Open", "OTB", "Closed"];
   const CATEGORIES = [
-    "Main", "Beef", "Pork", "Chicken", "Seafood", "Noodles",
+    "Beef", "Pork", "Chicken", "Seafood", "Noodles",
     "Vegetables", "BBQ", "Street Food", "Rice", "Appetizer",
     "Dessert", "Beverage", "Extras"
   ];
@@ -1556,13 +1560,13 @@
 
   const DEFAULT_MENU = [
     {
-      id: "adobo", name: "Adobo", category: "Main", emoji: "🍲", photo: "",
+      id: "adobo", name: "Adobo", category: "Pork", emoji: "🍲", photo: "",
       optionFields: [{ fieldKind: "protein", customLabel: "", choices: ["Pork", "Chicken", "Beef", "Squid"] }],
       portionType: "Trays",
       variants: [{ label: "Small Tray", price: 35 }, { label: "Half Tray", price: 55 }, { label: "Full Tray", price: 95 }]
     },
     {
-      id: "bagnet", name: "Bagnet", category: "Main", emoji: "🥩", photo: "", optionFields: [], portionType: "lbs",
+      id: "bagnet", name: "Bagnet", category: "Pork", emoji: "🥩", photo: "", optionFields: [], portionType: "lbs",
       variants: [
         { label: "1 lb", price: 18 }, { label: "2 lbs", price: 35 }, { label: "3 lbs", price: 52 },
         { label: "4 lbs", price: 68 }, { label: "5 lbs", price: 85 }, { label: "6 lbs", price: 100 },
@@ -1592,15 +1596,19 @@
   ];
 
   function normalizeCategory(cat, fallback) {
-    if (!cat) return fallback || "Main";
+    const defaultCat = (fallback && fallback.toLowerCase() !== "mains" && fallback.toLowerCase() !== "main")
+      ? fallback
+      : "Pork";
+    if (!cat) return defaultCat;
     const lower = String(cat).trim().toLowerCase();
     const match = CATEGORIES.find(c => c.toLowerCase() === lower);
     if (match) return match;
+    if (lower === "main" || lower === "mains") return defaultCat;
     if (lower === "desert" || lower === "desserts") return "Dessert";
     if (lower === "seafoods") return "Seafood";
     if (lower === "street foods" || lower === "street foods with sauces") return "Street Food";
     if (lower === "grilled") return "BBQ";
-    return fallback || "Main";
+    return defaultCat;
   }
 
   function normalizePortionType(rawType, variants) {
@@ -1664,7 +1672,7 @@
     const normalized = sourceList.map(item => ({
       id: item.id || ("dish-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6)),
       name: item.name || "Unnamed Dish",
-      category: normalizeCategory(item.category, "Main"),
+      category: normalizeCategory(item.category, "Pork"),
       emoji: item.emoji || "🍽️",
       photo: item.photo || "",
       optionFields: buildOptionFieldsFromLegacy(item),
@@ -1840,11 +1848,21 @@
     updateOrderStatusCounts();
   }
 
+  function syncHeaderHeightOffset() {
+    const header = document.querySelector("header");
+    if (!header) return;
+    const h = Math.ceil(header.getBoundingClientRect().height);
+    if (h > 0) {
+      document.documentElement.style.setProperty("--header-h", `${h}px`);
+    }
+  }
+
   function init() {
     document.getElementById("biz-title").textContent = settings.name;
     document.getElementById("splash-biz-name").textContent = settings.name;
     document.getElementById("cfg-name").value = settings.name;
     document.getElementById("cfg-sub").value = settings.sub;
+    syncHeaderHeightOffset();
     renderHeaderFieldsEditor();
     updateOrderEditUI();
     renderCategoryBar();
@@ -1857,7 +1875,9 @@
     renderSales();
   }
 
+  window.addEventListener("resize", syncHeaderHeightOffset);
   window.addEventListener("load", () => {
+    syncHeaderHeightOffset();
     setTimeout(dismissSplash, 500);
   });
   setTimeout(dismissSplash, 2000);
@@ -2070,6 +2090,9 @@
     document.getElementById("sales-view").classList.toggle("active", tab === "sales");
     document.getElementById("edit-view").classList.toggle("active", tab === "edit");
     document.getElementById("mobile-bar").style.display = tab === "pos" ? "flex" : "none";
+
+    window.scrollTo({ top: 0, behavior: "instant" });
+    syncHeaderHeightOffset();
 
     if (tab === "history") renderHistory();
     if (tab === "sales") {
@@ -3083,13 +3106,14 @@
     localStorage.setItem("pos_settings", JSON.stringify(settings));
     document.getElementById("biz-title").textContent = settings.name;
     document.getElementById("splash-biz-name").textContent = settings.name;
+    syncHeaderHeightOffset();
     renderHeaderFieldsEditor();
     alert("Business header saved!");
   }
 
   function exportBackup() {
     const payload = {
-      version: 19,
+      version: 21,
       exportedAt: new Date().toISOString(),
       settings,
       menu,
