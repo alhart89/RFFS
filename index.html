@@ -948,18 +948,52 @@
     .r-row { display: flex; justify-content: space-between; }
 
     @media print {
-      body * { visibility: hidden; }
-      #receipt-print-zone, #receipt-print-zone * { visibility: visible; }
-      #receipt-print-zone {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 76mm;
-        padding: 2mm;
+      @page {
+        size: 80mm auto;
         margin: 0;
-        border: none;
       }
-      @page { margin: 0; size: 80mm auto; }
+
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        height: auto !important;
+      }
+
+      body > *:not(#receipt-modal) {
+        display: none !important;
+      }
+
+      #receipt-modal {
+        position: static !important;
+        display: block !important;
+        background: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      #receipt-modal .modal {
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: none !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+
+      #receipt-modal h3,
+      #receipt-modal button {
+        display: none !important;
+      }
+
+      #receipt-print-zone,
+      #receipt-preview {
+        width: 72mm !important;
+        max-width: 72mm !important;
+        padding: 2mm !important;
+        margin: 0 !important;
+        border: none !important;
+      }
     }
   </style>
 </head>
