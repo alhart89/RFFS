@@ -458,6 +458,117 @@
     }
     .btn-backup.import { background: #0f766e; }
 
+    /* Prep Tab Styles */
+    .prep-date-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .prep-date-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 6px;
+      align-items: end;
+    }
+    .prep-scheduled-dates {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .prep-date-chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .prep-date-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .prep-summary-banner {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .prep-category-group {
+      margin-bottom: 14px;
+    }
+    .prep-category-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--primary);
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .prep-dish-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+    .prep-dish-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .prep-dish-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+    .prep-dish-portion {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .prep-dish-qty {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--accent-hover);
+      white-space: nowrap;
+    }
+    .prep-requests-list {
+      margin-top: 6px;
+      padding-left: 16px;
+      border-left: 2px solid #fde68a;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .prep-request-line {
+      font-size: 0.8rem;
+      color: #92400e;
+      font-weight: 600;
+    }
+
     .timeframe-bar {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -1015,6 +1126,7 @@
   <div class="header-actions">
     <button class="btn-sm active" id="tab-pos" onclick="switchTab('pos')">Register</button>
     <button class="btn-sm" id="tab-history" onclick="switchTab('history')">Orders (<span id="open-orders-badge">0</span>)</button>
+    <button class="btn-sm" id="tab-prep" onclick="switchTab('prep')">Prep</button>
     <button class="btn-sm" id="tab-sales" onclick="switchTab('sales')">Sales</button>
     <button class="btn-sm" id="tab-edit" onclick="switchTab('edit')">Menu</button>
   </div>
@@ -1246,6 +1358,35 @@
     </div>
 
     <div id="history-list"></div>
+  </div>
+</div>
+
+<!-- PREP VIEW -->
+<div class="container view-section" id="prep-view" style="max-width:760px;">
+  <div class="panel">
+    <h2>
+      <span>Kitchen Prep List</span>
+      <span style="font-size:0.8rem; color:var(--muted);" id="prep-date-heading">Select Date</span>
+    </h2>
+
+    <div class="prep-date-box">
+      <div class="prep-date-row">
+        <div class="field-wrap">
+          <label for="prep-date-input">Select Scheduled Order Date</label>
+          <input type="date" id="prep-date-input" onchange="renderPrep()" />
+        </div>
+        <button type="button" class="btn-mini" style="padding:8px 10px;" onclick="setPrepToday()">Today</button>
+        <button type="button" class="btn-mini print" style="padding:8px 12px;" onclick="printPrepList()">🖨️ Print Prep</button>
+      </div>
+      <div class="prep-scheduled-dates" id="prep-scheduled-chips"></div>
+    </div>
+
+    <div class="prep-summary-banner" id="prep-summary-banner">
+      <span id="prep-total-dishes-label">Total Dishes to Make: 0</span>
+      <span id="prep-orders-count-label" style="font-size:0.78rem;">From 0 orders (all statuses)</span>
+    </div>
+
+    <div id="prep-list-wrap"></div>
   </div>
 </div>
 
@@ -1599,6 +1740,14 @@
     }
   ];
 
+  function getTodayDateString() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
   function formatPhoneNumber(raw) {
     let digits = String(raw || "").replace(/\D/g, "");
     if (digits.length > 11) digits = digits.slice(0, 11);
@@ -1712,6 +1861,29 @@
   }
 
   let menu = loadMenu();
+  let menuCategoryLookup = new Map();
+
+  function rebuildMenuCategoryLookup() {
+    menuCategoryLookup = new Map();
+    menu.forEach(m => {
+      if (m && m.name) {
+        menuCategoryLookup.set(m.name.trim().toLowerCase(), normalizeCategory(m.category, "Extras"));
+      }
+    });
+  }
+
+  function resolveItemCategory(item) {
+    if (item && item.category) {
+      const norm = normalizeCategory(item.category, "");
+      if (norm && CATEGORIES.includes(norm)) return norm;
+    }
+    const key = (item && item.name || "").trim().toLowerCase();
+    if (key && menuCategoryLookup.has(key)) {
+      return menuCategoryLookup.get(key);
+    }
+    return "Extras";
+  }
+
   let settings = JSON.parse(localStorage.getItem("pos_settings")) || {
     name: "Ramila's Catering POS",
     sub: "Thank you for your order!",
@@ -1753,10 +1925,12 @@
 
   function saveMenuAndRefresh() {
     localStorage.setItem("pos_menu", JSON.stringify(menu));
+    rebuildMenuCategoryLookup();
     renderCategoryBar();
     renderMenu();
     populateEditorCategoryFilter();
     renderEditor();
+    renderPrep();
   }
 
   /* ================= CONFIRMATION BEFORE SAVING MENU ITEM CHANGES ================= */
@@ -1884,10 +2058,15 @@
   }
 
   function init() {
+    rebuildMenuCategoryLookup();
     document.getElementById("biz-title").textContent = settings.name;
     document.getElementById("splash-biz-name").textContent = settings.name;
     document.getElementById("cfg-name").value = settings.name;
     document.getElementById("cfg-sub").value = settings.sub;
+    const prepDateInp = document.getElementById("prep-date-input");
+    if (prepDateInp && !prepDateInp.value) {
+      prepDateInp.value = getTodayDateString();
+    }
     syncHeaderHeightOffset();
     renderHeaderFieldsEditor();
     updateOrderEditUI();
@@ -1897,6 +2076,7 @@
     renderEditor();
     renderCart();
     renderHistory();
+    renderPrep();
     populatePeriodDropdown();
     renderSales();
   }
@@ -2108,11 +2288,13 @@
   function switchTab(tab) {
     document.getElementById("tab-pos").classList.toggle("active", tab === "pos");
     document.getElementById("tab-history").classList.toggle("active", tab === "history");
+    document.getElementById("tab-prep").classList.toggle("active", tab === "prep");
     document.getElementById("tab-sales").classList.toggle("active", tab === "sales");
     document.getElementById("tab-edit").classList.toggle("active", tab === "edit");
 
     document.getElementById("pos-view").classList.toggle("hidden", tab !== "pos");
     document.getElementById("history-view").classList.toggle("active", tab === "history");
+    document.getElementById("prep-view").classList.toggle("active", tab === "prep");
     document.getElementById("sales-view").classList.toggle("active", tab === "sales");
     document.getElementById("edit-view").classList.toggle("active", tab === "edit");
     document.getElementById("mobile-bar").style.display = tab === "pos" ? "flex" : "none";
@@ -2121,6 +2303,7 @@
     syncHeaderHeightOffset();
 
     if (tab === "history") renderHistory();
+    if (tab === "prep") renderPrep();
     if (tab === "sales") {
       populatePeriodDropdown();
       renderSales();
@@ -2518,6 +2701,18 @@
     return lines;
   }
 
+  function getExtraHeaderReceiptHtml() {
+    return (Array.isArray(settings.extraFields) ? settings.extraFields : [])
+      .filter(f => (f.label && f.label.trim()) || (f.value && f.value.trim()))
+      .map(f => {
+        const lbl = (f.label || "").trim();
+        const val = (f.value || "").trim();
+        const lineText = lbl && val ? `${lbl}: ${val}` : (lbl || val);
+        return `<div class="r-center" style="font-size:11px;">${lineText}</div>`;
+      })
+      .join("");
+  }
+
   function buildReceiptHtml(txn) {
     let itemsHtml = txn.items.map(item => {
       const baseTotal = (Number(item.price) || 0) * (Number(item.qty) || 1);
@@ -2576,20 +2771,10 @@
     const showUberOnReceipt = txn.isUber === "Yes";
     const statusLabel = normalizeOrderStatus(txn.status).toUpperCase();
 
-    const extraHeaderHtml = (Array.isArray(settings.extraFields) ? settings.extraFields : [])
-      .filter(f => (f.label && f.label.trim()) || (f.value && f.value.trim()))
-      .map(f => {
-        const lbl = (f.label || "").trim();
-        const val = (f.value || "").trim();
-        const lineText = lbl && val ? `${lbl}: ${val}` : (lbl || val);
-        return `<div class="r-center" style="font-size:11px;">${lineText}</div>`;
-      })
-      .join("");
-
     return `
       <div class="r-center r-bold" style="font-size:15px;">${settings.name}</div>
       ${settings.sub ? `<div class="r-center" style="font-size:11px;">${settings.sub}</div>` : ""}
-      ${extraHeaderHtml}
+      ${getExtraHeaderReceiptHtml()}
       <div class="r-divider"></div>
       <div class="r-row r-bold">
         <span>TYPE: ${txn.orderType.toUpperCase()}</span>
@@ -2690,6 +2875,7 @@
 
     resetOrderForm();
     renderHistory();
+    renderPrep();
     populatePeriodDropdown();
     renderSales();
   }
@@ -2713,6 +2899,7 @@
     localStorage.setItem("pos_transactions", JSON.stringify(transactions));
     updateOrderStatusCounts();
     renderHistory();
+    renderPrep();
   }
 
   function viewSavedReceipt(idx) {
@@ -2736,6 +2923,7 @@
     localStorage.setItem("pos_transactions", JSON.stringify(transactions));
     updateOrderEditUI();
     renderHistory();
+    renderPrep();
     populatePeriodDropdown();
     renderSales();
   }
@@ -2859,6 +3047,241 @@
         </div>
       `;
       container.appendChild(card);
+    });
+  }
+
+  /* ================= PREP TAB LOGIC ================= */
+  function setPrepToday() {
+    const inp = document.getElementById("prep-date-input");
+    if (!inp) return;
+    inp.value = getTodayDateString();
+    renderPrep();
+  }
+
+  function selectPrepDateChip(dateStr) {
+    const inp = document.getElementById("prep-date-input");
+    if (!inp) return;
+    inp.value = dateStr;
+    renderPrep();
+  }
+
+  function formatPrettyDateLabel(dateStr) {
+    if (!dateStr) return "No Date Selected";
+    const parts = dateStr.split("-").map(Number);
+    if (parts.length === 3 && !isNaN(parts[0])) {
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      return dt.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+    }
+    return dateStr;
+  }
+
+  function buildPrepDataForDate(selectedDate) {
+    rebuildMenuCategoryLookup();
+    const dayOrders = transactions.filter(t => t && t.pickupDate === selectedDate);
+    const categoryBuckets = new Map();
+    CATEGORIES.forEach(cat => categoryBuckets.set(cat, new Map()));
+    let grandTotalDishes = 0;
+
+    dayOrders.forEach(order => {
+      const items = Array.isArray(order.items) ? order.items : [];
+      items.forEach(item => {
+        const qty = Math.max(1, Number(item.qty) || 1);
+        grandTotalDishes += qty;
+
+        const cat = resolveItemCategory(item);
+        if (!categoryBuckets.has(cat)) {
+          categoryBuckets.set(cat, new Map());
+        }
+        const dishMap = categoryBuckets.get(cat);
+
+        const dishName = (item.name || "Unnamed Dish").trim();
+        const optLabel = formatItemOptionLabel(item) || "Standard";
+        const comboKey = `${dishName.toLowerCase()}||${optLabel.toLowerCase()}`;
+
+        if (!dishMap.has(comboKey)) {
+          dishMap.set(comboKey, {
+            name: dishName,
+            portionDetail: optLabel,
+            totalQty: 0,
+            requestsMap: new Map()
+          });
+        }
+        const entry = dishMap.get(comboKey);
+        entry.totalQty += qty;
+
+        const noteText = (item.note || "").trim();
+        if (noteText) {
+          const noteKey = noteText.toLowerCase();
+          if (!entry.requestsMap.has(noteKey)) {
+            entry.requestsMap.set(noteKey, { text: noteText, count: 0 });
+          }
+          entry.requestsMap.get(noteKey).count += qty;
+        }
+      });
+    });
+
+    const orderedCatKeys = [
+      ...CATEGORIES,
+      ...Array.from(categoryBuckets.keys()).filter(c => !CATEGORIES.includes(c))
+    ];
+
+    const groups = [];
+    orderedCatKeys.forEach(cat => {
+      const dishMap = categoryBuckets.get(cat);
+      if (!dishMap || dishMap.size === 0) return;
+      const entries = Array.from(dishMap.values()).sort((a, b) =>
+        a.name.localeCompare(b.name) || a.portionDetail.localeCompare(b.portionDetail)
+      );
+      const catQtySum = entries.reduce((s, e) => s + e.totalQty, 0);
+      groups.push({ category: cat, catQtySum, entries });
+    });
+
+    return {
+      selectedDate,
+      prettyDate: formatPrettyDateLabel(selectedDate),
+      ordersCount: dayOrders.length,
+      grandTotalDishes,
+      groups
+    };
+  }
+
+  function buildPrepReceiptHtml(prepData) {
+    let bodyHtml = "";
+    if (prepData.grandTotalDishes === 0) {
+      bodyHtml = `<div class="r-center" style="margin:10px 0;">No dishes scheduled for ${prepData.prettyDate}.</div>`;
+    } else {
+      bodyHtml = prepData.groups.map(group => {
+        const rowsHtml = group.entries.map(entry => {
+          const reqs = Array.from(entry.requestsMap.values());
+          const reqHtml = reqs.length > 0
+            ? reqs.map(r => `<div style="font-size:11px; padding-left:12px;">↳ ${r.text} — applies to ${r.count}</div>`).join("")
+            : "";
+          return `
+            <div style="margin-bottom:5px;">
+              <div class="r-row r-bold">
+                <span>${entry.totalQty}x ${entry.name}</span>
+                <span></span>
+              </div>
+              <div style="font-size:11px; padding-left:8px;">${entry.portionDetail}</div>
+              ${reqHtml}
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="r-divider"></div>
+          <div class="r-row r-bold" style="margin-bottom:4px;">
+            <span>[${group.category.toUpperCase()}]</span>
+            <span>${group.catQtySum}</span>
+          </div>
+          ${rowsHtml}
+        `;
+      }).join("");
+    }
+
+    return `
+      <div class="r-center r-bold" style="font-size:15px;">${settings.name}</div>
+      ${settings.sub ? `<div class="r-center" style="font-size:11px;">${settings.sub}</div>` : ""}
+      ${getExtraHeaderReceiptHtml()}
+      <div class="r-divider"></div>
+      <div class="r-center r-bold" style="font-size:14px;">KITCHEN PREP LIST</div>
+      <div class="r-center r-bold">${prepData.prettyDate}</div>
+      <div class="r-row" style="font-size:11px; margin-top:4px;">
+        <span>Total Dishes: ${prepData.grandTotalDishes}</span>
+        <span>Orders: ${prepData.ordersCount}</span>
+      </div>
+      ${bodyHtml}
+      <div class="r-divider"></div>
+      <div class="r-center" style="font-size:11px; margin-top:6px;">Prep &amp; Cook Sheet</div>
+    `;
+  }
+
+  function printPrepList() {
+    const dateInp = document.getElementById("prep-date-input");
+    const selectedDate = (dateInp && dateInp.value) ? dateInp.value : getTodayDateString();
+    const prepData = buildPrepDataForDate(selectedDate);
+    document.getElementById("receipt-modal-title").textContent = `Prep List: ${prepData.prettyDate}`;
+    document.getElementById("receipt-preview").innerHTML = buildPrepReceiptHtml(prepData);
+    document.getElementById("receipt-modal").classList.add("open");
+  }
+
+  function renderPrep() {
+    const dateInp = document.getElementById("prep-date-input");
+    if (!dateInp) return;
+    if (!dateInp.value) {
+      dateInp.value = getTodayDateString();
+    }
+    const selectedDate = dateInp.value;
+
+    document.getElementById("prep-date-heading").textContent = formatPrettyDateLabel(selectedDate);
+
+    const dateCounts = new Map();
+    transactions.forEach(t => {
+      if (t && t.pickupDate) {
+        dateCounts.set(t.pickupDate, (dateCounts.get(t.pickupDate) || 0) + 1);
+      }
+    });
+    const sortedDates = Array.from(dateCounts.keys()).sort();
+    const chipsWrap = document.getElementById("prep-scheduled-chips");
+    chipsWrap.innerHTML = "";
+    if (sortedDates.length > 0) {
+      sortedDates.forEach(dStr => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "prep-date-chip" + (dStr === selectedDate ? " active" : "");
+        chip.textContent = `${formatPrettyDateLabel(dStr)} (${dateCounts.get(dStr)})`;
+        chip.onclick = () => selectPrepDateChip(dStr);
+        chipsWrap.appendChild(chip);
+      });
+    }
+
+    const prepData = buildPrepDataForDate(selectedDate);
+
+    document.getElementById("prep-total-dishes-label").textContent = `Total Dishes to Make: ${prepData.grandTotalDishes}`;
+    document.getElementById("prep-orders-count-label").textContent =
+      `From ${prepData.ordersCount} ${prepData.ordersCount === 1 ? "order" : "orders"} (all statuses)`;
+
+    const wrap = document.getElementById("prep-list-wrap");
+    if (prepData.grandTotalDishes === 0) {
+      wrap.innerHTML = `<div style="text-align:center; color:var(--muted); padding:28px 12px; background:#f8fafc; border:1px dashed var(--border); border-radius:10px; font-size:0.9rem;">No dishes scheduled on <strong>${prepData.prettyDate}</strong>.</div>`;
+      return;
+    }
+
+    wrap.innerHTML = "";
+    prepData.groups.forEach(group => {
+      const groupDiv = document.createElement("div");
+      groupDiv.className = "prep-category-group";
+      groupDiv.innerHTML = `
+        <div class="prep-category-title">
+          <span>${group.category}</span>
+          <span>${group.catQtySum} total</span>
+        </div>
+      `;
+
+      group.entries.forEach(entry => {
+        const reqs = Array.from(entry.requestsMap.values());
+        const reqsHtml = reqs.length > 0
+          ? `<div class="prep-requests-list">` +
+              reqs.map(r => `<div class="prep-request-line">↳ ${r.text} — applies to ${r.count}</div>`).join("") +
+            `</div>`
+          : "";
+
+        const card = document.createElement("div");
+        card.className = "prep-dish-card";
+        card.innerHTML = `
+          <div class="prep-dish-main">
+            <div>
+              <div class="prep-dish-name">${entry.name}</div>
+              <div class="prep-dish-portion">${entry.portionDetail}</div>
+            </div>
+            <div class="prep-dish-qty">${entry.totalQty}×</div>
+          </div>
+          ${reqsHtml}
+        `;
+        groupDiv.appendChild(card);
+      });
+
+      wrap.appendChild(groupDiv);
     });
   }
 
@@ -3147,7 +3570,7 @@
 
   function exportBackup() {
     const payload = {
-      version: 22,
+      version: 24,
       exportedAt: new Date().toISOString(),
       settings,
       menu,
