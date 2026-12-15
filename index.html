@@ -1041,6 +1041,24 @@
       line-height: 1.45;
     }
 
+    .receipt-action-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .receipt-action-row .btn-primary {
+      margin-top: 0;
+      padding: 12px 8px;
+      font-size: 0.9rem;
+    }
+    .btn-share {
+      background: #0f766e;
+    }
+    .btn-share:hover {
+      background: #115e59;
+    }
+
     .view-section { display: none; }
     .view-section.active { display: block; }
     .pos-section.hidden { display: none; }
@@ -1227,11 +1245,41 @@
         <div class="prepaid-row">
           <div class="field-wrap">
             <label>Amount ($)</label>
-            <input type="number" id="prepaid-amount" min="0" step="0.01" placeholder="0.00" oninput="renderCart()" />
+            <input type="text" inputmode="decimal" id="prepaid-amount" placeholder="0.00" oninput="renderCart()" onblur="finalizeMoneyField(this, true)" onkeydown="handleMoneyEnter(event, this, true)" />
           </div>
           <div class="field-wrap">
             <label>Payment Type</label>
             <select id="prepaid-type" onchange="renderCart()">
+              <option value="Zelle">Zelle</option>
+              <option value="Venmo">Venmo</option>
+              <option value="Cash">Cash</option>
+              <option value="Card">Card</option>
+              <option value="Cash App">Cash App</option>
+              <option value="Check">Check</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-wrap full">
+        <label>Final Payment?</label>
+        <div class="toggle-group">
+          <button type="button" class="toggle-btn active" id="btn-final-no" onclick="setHasFinalPayment('No')">No</button>
+          <button type="button" class="toggle-btn prepaid-yes" id="btn-final-yes" onclick="setHasFinalPayment('Yes')">Yes</button>
+        </div>
+      </div>
+
+      <div class="sub-box" id="final-payment-box">
+        <div class="sub-box-title">Final Payment Details</div>
+        <div class="prepaid-row">
+          <div class="field-wrap">
+            <label>Final Payment ($)</label>
+            <input type="text" inputmode="decimal" id="final-payment-amount" placeholder="0.00" oninput="renderCart()" onblur="finalizeMoneyField(this, true)" onkeydown="handleMoneyEnter(event, this, true)" />
+          </div>
+          <div class="field-wrap">
+            <label>Payment Method</label>
+            <select id="final-payment-type" onchange="renderCart()">
               <option value="Zelle">Zelle</option>
               <option value="Venmo">Venmo</option>
               <option value="Cash">Cash</option>
@@ -1299,11 +1347,11 @@
       </div>
       <div class="total-row">
         <span>Delivery / Fee ($)</span>
-        <input type="number" id="delivery-fee" value="0" min="0" step="1" style="width:75px; padding:4px 6px; text-align:right;" onchange="renderCart()" />
+        <input type="text" inputmode="decimal" id="delivery-fee" value="0.00" style="width:82px; padding:4px 6px; text-align:right;" oninput="renderCart()" onblur="finalizeMoneyField(this, false)" onkeydown="handleMoneyEnter(event, this, false)" />
       </div>
       <div class="total-row">
         <span>Tip ($)</span>
-        <input type="number" id="tip-amount" value="0" min="0" step="0.50" style="width:75px; padding:4px 6px; text-align:right;" oninput="renderCart()" onchange="renderCart()" />
+        <input type="text" inputmode="decimal" id="tip-amount" value="0.00" style="width:82px; padding:4px 6px; text-align:right;" oninput="renderCart()" onblur="finalizeMoneyField(this, false)" onkeydown="handleMoneyEnter(event, this, false)" />
       </div>
       <div class="total-row" id="order-total-row" style="display:none; font-weight:700;">
         <span>Order Total</span>
@@ -1312,6 +1360,10 @@
       <div class="total-row prepaid-line" id="prepaid-summary-row" style="display:none;">
         <span id="prepaid-summary-label">Less Prepaid</span>
         <span id="prepaid-summary-val">-$0.00</span>
+      </div>
+      <div class="total-row prepaid-line" id="final-summary-row" style="display:none;">
+        <span id="final-summary-label">Less Final Payment</span>
+        <span id="final-summary-val">-$0.00</span>
       </div>
       <div class="total-row grand">
         <span id="grand-total-label">Total Due</span>
@@ -1588,7 +1640,7 @@
       </div>
       <div class="field-wrap">
         <label>Additional Charge ($)</label>
-        <input type="number" id="modal-extra-charge" min="0" step="0.50" placeholder="0.00" />
+        <input type="text" inputmode="decimal" id="modal-extra-charge" placeholder="0.00" onblur="finalizeMoneyField(this, true)" onkeydown="handleMoneyEnter(event, this, true)" />
       </div>
     </div>
     <button class="btn-primary" onclick="confirmAddItem()">Add to Order</button>
@@ -1606,7 +1658,7 @@
     </div>
     <div class="form-group">
       <label>Price ($)</label>
-      <input type="number" id="custom-price" step="0.01" placeholder="45.00" />
+      <input type="text" inputmode="decimal" id="custom-price" placeholder="45.00" onblur="finalizeMoneyField(this, true)" onkeydown="handleMoneyEnter(event, this, true)" />
     </div>
     <div class="form-group">
       <label>Quantity</label>
@@ -1626,7 +1678,7 @@
       </div>
       <div class="field-wrap">
         <label>Additional Charge ($)</label>
-        <input type="number" id="custom-extra-charge" min="0" step="0.50" placeholder="0.00" />
+        <input type="text" inputmode="decimal" id="custom-extra-charge" placeholder="0.00" onblur="finalizeMoneyField(this, true)" onkeydown="handleMoneyEnter(event, this, true)" />
       </div>
     </div>
     <button class="btn-primary" onclick="confirmCustomItem()">Add Custom Item</button>
@@ -1641,7 +1693,10 @@
     <div id="receipt-print-zone">
       <div id="receipt-preview"></div>
     </div>
-    <button class="btn-primary" onclick="window.print()">🖨️ Print Receipt (80mm)</button>
+    <div class="receipt-action-row">
+      <button class="btn-primary" onclick="window.print()">🖨️ Print</button>
+      <button class="btn-primary btn-share" id="share-receipt-btn" onclick="shareReceiptImage()">📤 Share</button>
+    </div>
     <button class="btn-secondary" onclick="closeModal('receipt-modal')">Done / Close</button>
   </div>
 </div>
@@ -1746,6 +1801,43 @@
     const m = String(now.getMonth() + 1).padStart(2, "0");
     const d = String(now.getDate()).padStart(2, "0");
     return `${y}-${m}-${d}`;
+  }
+
+  /* ================= ON-BLUR MONETARY FORMATTING (.00 ONLY ON WHOLE NUMBERS) ================= */
+  function formatMoneyOnFinish(raw, allowEmpty) {
+    const str = String(raw ?? "").trim();
+    if (!str) return allowEmpty ? "" : "0.00";
+    const cleaned = str.replace(/[^0-9.]/g, "");
+    if (!cleaned) return allowEmpty ? "" : "0.00";
+    if (!cleaned.includes(".")) {
+      const n = Math.max(0, parseInt(cleaned, 10) || 0);
+      return `${n}.00`;
+    }
+    const parts = cleaned.split(".");
+    const intPart = Math.max(0, parseInt(parts[0] || "0", 10) || 0);
+    const decPart = (parts[1] || "").slice(0, 2);
+    return decPart.length > 0 ? `${intPart}.${decPart}` : `${intPart}.00`;
+  }
+
+  function finalizeMoneyField(input, allowEmpty) {
+    if (!input) return;
+    const formatted = formatMoneyOnFinish(input.value, allowEmpty);
+    if (input.value !== formatted) {
+      input.value = formatted;
+    }
+    renderCart();
+  }
+
+  function handleMoneyEnter(event, input, allowEmpty) {
+    if (event.key === "Enter") {
+      finalizeMoneyField(input, allowEmpty);
+    }
+  }
+
+  function parseMoneyValue(raw) {
+    const cleaned = String(raw ?? "").replace(/[^0-9.]/g, "");
+    const num = parseFloat(cleaned);
+    return isNaN(num) ? 0 : Math.max(0, num);
   }
 
   function formatPhoneNumber(raw) {
@@ -1911,6 +2003,7 @@
   let hasGateCode = "No";
   let hasSpecialInstructions = "No";
   let isPrepaid = "No";
+  let hasFinalPayment = "No";
   let modalHasRequest = "No";
   let customHasRequest = "No";
   let salesTimeframe = "day";
@@ -2151,6 +2244,10 @@
     return card;
   }
 
+  function compareDishesAlpha(a, b) {
+    return (a.item.name || "").localeCompare(b.item.name || "", undefined, { sensitivity: "base" });
+  }
+
   function renderMenu() {
     const wrap = document.getElementById("menu-sections-wrap");
     const searchQ = (document.getElementById("menu-search").value || "").trim().toLowerCase();
@@ -2174,7 +2271,8 @@
       CATEGORIES.forEach(cat => {
         const itemsInCat = menu
           .map((item, idx) => ({ item, idx }))
-          .filter(entry => normalizeCategory(entry.item.category) === cat && matchesSearch(entry.item));
+          .filter(entry => normalizeCategory(entry.item.category) === cat && matchesSearch(entry.item))
+          .sort(compareDishesAlpha);
 
         if (itemsInCat.length === 0) return;
         renderedAny = true;
@@ -2198,7 +2296,8 @@
     } else {
       const itemsInCat = menu
         .map((item, idx) => ({ item, idx }))
-        .filter(entry => normalizeCategory(entry.item.category) === activeCategoryFilter && matchesSearch(entry.item));
+        .filter(entry => normalizeCategory(entry.item.category) === activeCategoryFilter && matchesSearch(entry.item))
+        .sort(compareDishesAlpha);
 
       if (itemsInCat.length === 0) {
         wrap.innerHTML = `<div style="text-align:center; color:var(--muted); padding:28px 14px; background:var(--surface); border:1px dashed var(--border); border-radius:12px; font-size:0.88rem;">No items found in <strong>${activeCategoryFilter}</strong>.</div>`;
@@ -2259,6 +2358,18 @@
     if (val === "No") {
       document.getElementById("prepaid-amount").value = "";
       document.getElementById("prepaid-type").value = "Zelle";
+    }
+    renderCart();
+  }
+
+  function setHasFinalPayment(val) {
+    hasFinalPayment = val;
+    document.getElementById("btn-final-no").classList.toggle("active", val === "No");
+    document.getElementById("btn-final-yes").classList.toggle("active", val === "Yes");
+    document.getElementById("final-payment-box").classList.toggle("open", val === "Yes");
+    if (val === "No") {
+      document.getElementById("final-payment-amount").value = "";
+      document.getElementById("final-payment-type").value = "Zelle";
     }
     renderCart();
   }
@@ -2421,7 +2532,7 @@
     const qty = Math.max(1, parseInt(document.getElementById("modal-qty").value) || 1);
     const note = modalHasRequest === "Yes" ? document.getElementById("modal-note").value.trim() : "";
     const extraCharge = modalHasRequest === "Yes"
-      ? Math.max(0, parseFloat(document.getElementById("modal-extra-charge").value) || 0)
+      ? parseMoneyValue(document.getElementById("modal-extra-charge").value)
       : 0;
 
     cart.push({
@@ -2449,14 +2560,15 @@
 
   function confirmCustomItem() {
     const name = document.getElementById("custom-name").value.trim();
-    const price = parseFloat(document.getElementById("custom-price").value);
+    const rawPrice = document.getElementById("custom-price").value.trim();
+    const price = parseMoneyValue(rawPrice);
     const qty = Math.max(1, parseInt(document.getElementById("custom-qty").value) || 1);
     const note = customHasRequest === "Yes" ? document.getElementById("custom-note").value.trim() : "";
     const extraCharge = customHasRequest === "Yes"
-      ? Math.max(0, parseFloat(document.getElementById("custom-extra-charge").value) || 0)
+      ? parseMoneyValue(document.getElementById("custom-extra-charge").value)
       : 0;
 
-    if (!name || isNaN(price)) return alert("Please enter a valid dish name and price.");
+    if (!name || !rawPrice || isNaN(price)) return alert("Please enter a valid dish name and price.");
     cart.push({
       name,
       category: "Extras",
@@ -2517,10 +2629,11 @@
     document.getElementById("del-zip").value = "";
     document.getElementById("del-gate-code").value = "";
     document.getElementById("tax-rate").value = "0";
-    document.getElementById("delivery-fee").value = "0";
-    document.getElementById("tip-amount").value = "0";
+    document.getElementById("delivery-fee").value = "0.00";
+    document.getElementById("tip-amount").value = "0.00";
     setHasSpecialInstructions("No");
     setIsPrepaid("No");
+    setHasFinalPayment("No");
     setHasGateCode("No");
     setOrderType("Pickup");
     setUber("No");
@@ -2585,6 +2698,14 @@
       setIsPrepaid("No");
     }
 
+    if (txn.hasFinalPayment === "Yes" || (Number(txn.finalPaymentAmount) || 0) > 0) {
+      setHasFinalPayment("Yes");
+      document.getElementById("final-payment-amount").value = txn.finalPaymentAmount || "";
+      document.getElementById("final-payment-type").value = txn.finalPaymentType || "Zelle";
+    } else {
+      setHasFinalPayment("No");
+    }
+
     if (txn.orderType === "Delivery" && txn.deliveryAddress) {
       document.getElementById("del-street").value = txn.deliveryAddress.street || "";
       document.getElementById("del-city").value = txn.deliveryAddress.city || "";
@@ -2608,8 +2729,8 @@
     const taxAmt = Number(txn.tax) || 0;
     const inferredTaxRate = sub > 0 && taxAmt > 0 ? Number(((taxAmt / sub) * 100).toFixed(2)) : 0;
     document.getElementById("tax-rate").value = inferredTaxRate;
-    document.getElementById("delivery-fee").value = Number(txn.delivery) || 0;
-    document.getElementById("tip-amount").value = Number(txn.tip) || 0;
+    document.getElementById("delivery-fee").value = (Number(txn.delivery) || 0).toFixed(2);
+    document.getElementById("tip-amount").value = (Number(txn.tip) || 0).toFixed(2);
 
     cart = JSON.parse(JSON.stringify(txn.items || []));
 
@@ -2628,15 +2749,18 @@
   function calculateTotals() {
     const subtotal = cart.reduce((sum, item) => sum + getItemLineTotal(item), 0);
     const taxRate = parseFloat(document.getElementById("tax-rate").value) || 0;
-    const delivery = parseFloat(document.getElementById("delivery-fee").value) || 0;
-    const tip = Math.max(0, parseFloat(document.getElementById("tip-amount").value) || 0);
+    const delivery = parseMoneyValue(document.getElementById("delivery-fee").value);
+    const tip = parseMoneyValue(document.getElementById("tip-amount").value);
     const tax = subtotal * (taxRate / 100);
     const grossTotal = subtotal + tax + delivery + tip;
     const prepaidAmount = isPrepaid === "Yes"
-      ? Math.max(0, parseFloat(document.getElementById("prepaid-amount").value) || 0)
+      ? parseMoneyValue(document.getElementById("prepaid-amount").value)
       : 0;
-    const balanceDue = Math.max(0, grossTotal - prepaidAmount);
-    return { subtotal, tax, delivery, tip, grossTotal, prepaidAmount, balanceDue };
+    const finalPaymentAmount = hasFinalPayment === "Yes"
+      ? parseMoneyValue(document.getElementById("final-payment-amount").value)
+      : 0;
+    const balanceDue = Math.max(0, grossTotal - prepaidAmount - finalPaymentAmount);
+    return { subtotal, tax, delivery, tip, grossTotal, prepaidAmount, finalPaymentAmount, balanceDue };
   }
 
   function renderCart() {
@@ -2672,18 +2796,27 @@
       });
     }
 
-    const { subtotal, grossTotal, prepaidAmount, balanceDue } = calculateTotals();
+    const { subtotal, grossTotal, prepaidAmount, finalPaymentAmount, balanceDue } = calculateTotals();
     document.getElementById("subtotal").textContent = `$${subtotal.toFixed(2)}`;
 
     const showPrepaid = isPrepaid === "Yes" && prepaidAmount > 0;
-    document.getElementById("order-total-row").style.display = showPrepaid ? "flex" : "none";
+    const showFinal = hasFinalPayment === "Yes" && finalPaymentAmount > 0;
+    const showDeductions = showPrepaid || showFinal;
+
+    document.getElementById("order-total-row").style.display = showDeductions ? "flex" : "none";
     document.getElementById("gross-total").textContent = `$${grossTotal.toFixed(2)}`;
+
     document.getElementById("prepaid-summary-row").style.display = showPrepaid ? "flex" : "none";
     const payType = document.getElementById("prepaid-type").value;
     document.getElementById("prepaid-summary-label").textContent = `Prepaid (${payType})`;
     document.getElementById("prepaid-summary-val").textContent = `-$${prepaidAmount.toFixed(2)}`;
 
-    document.getElementById("grand-total-label").textContent = showPrepaid ? "Balance Due" : "Total Due";
+    document.getElementById("final-summary-row").style.display = showFinal ? "flex" : "none";
+    const finalPayType = document.getElementById("final-payment-type").value;
+    document.getElementById("final-summary-label").textContent = `Final Payment (${finalPayType})`;
+    document.getElementById("final-summary-val").textContent = `-$${finalPaymentAmount.toFixed(2)}`;
+
+    document.getElementById("grand-total-label").textContent = showDeductions ? "Balance Due" : "Total Due";
     document.getElementById("grand-total").textContent = `$${balanceDue.toFixed(2)}`;
     document.getElementById("mobile-total").textContent = `$${balanceDue.toFixed(2)}`;
     document.getElementById("mobile-count").textContent = cart.reduce((s, i) => s + i.qty, 0);
@@ -2754,14 +2887,19 @@
     const tipAmt = Number(txn.tip) || 0;
     const gross = Number(txn.grossTotal != null ? txn.grossTotal : txn.total) || 0;
     const prepaidAmt = txn.isPrepaid === "Yes" ? (Number(txn.prepaidAmount) || 0) : 0;
-    const due = txn.balanceDue != null ? Number(txn.balanceDue) : Math.max(0, gross - prepaidAmt);
+    const finalAmt = txn.hasFinalPayment === "Yes" ? (Number(txn.finalPaymentAmount) || 0) : 0;
+    const totalPaid = prepaidAmt + finalAmt;
+    const due = txn.balanceDue != null ? Number(txn.balanceDue) : Math.max(0, gross - totalPaid);
 
-    let prepaidReceiptHtml = "";
-    if (prepaidAmt > 0) {
-      prepaidReceiptHtml = `
-        <div class="r-row"><span>Order Total:</span><span>$${gross.toFixed(2)}</span></div>
-        <div class="r-row"><span>Prepaid (${txn.prepaidType || "Paid"}):</span><span>-$${prepaidAmt.toFixed(2)}</span></div>
-      `;
+    let paymentsReceiptHtml = "";
+    if (totalPaid > 0) {
+      paymentsReceiptHtml += `<div class="r-row"><span>Order Total:</span><span>$${gross.toFixed(2)}</span></div>`;
+      if (prepaidAmt > 0) {
+        paymentsReceiptHtml += `<div class="r-row"><span>Prepaid (${txn.prepaidType || "Paid"}):</span><span>-$${prepaidAmt.toFixed(2)}</span></div>`;
+      }
+      if (finalAmt > 0) {
+        paymentsReceiptHtml += `<div class="r-row"><span>Final Payment (${txn.finalPaymentType || "Paid"}):</span><span>-$${finalAmt.toFixed(2)}</span></div>`;
+      }
     }
 
     const scheduleStr = (txn.pickupDate || txn.pickupDay || txn.pickupExactTime)
@@ -2795,11 +2933,171 @@
       ${txn.tax > 0 ? `<div class="r-row"><span>Tax:</span><span>$${txn.tax.toFixed(2)}</span></div>` : ""}
       ${txn.delivery > 0 ? `<div class="r-row"><span>Delivery/Fee:</span><span>$${txn.delivery.toFixed(2)}</span></div>` : ""}
       ${tipAmt > 0 ? `<div class="r-row"><span>Tip:</span><span>$${tipAmt.toFixed(2)}</span></div>` : ""}
-      ${prepaidReceiptHtml}
-      <div class="r-row r-bold" style="font-size:15px; margin-top:4px;"><span>${prepaidAmt > 0 ? "BALANCE DUE:" : "TOTAL DUE:"}</span><span>$${due.toFixed(2)}</span></div>
+      ${paymentsReceiptHtml}
+      <div class="r-row r-bold" style="font-size:15px; margin-top:4px;"><span>${totalPaid > 0 ? "BALANCE DUE:" : "TOTAL DUE:"}</span><span>$${due.toFixed(2)}</span></div>
       <div class="r-divider"></div>
       <div class="r-center" style="font-size:11px; margin-top:6px;">Salamat! Thank you for supporting our kitchen!</div>
     `;
+  }
+
+  /* ================= SHARE RECEIPT AS IMAGE (TEXT / GMAIL / GALLERY) ================= */
+  async function renderReceiptToPngBlob() {
+    const previewEl = document.getElementById("receipt-preview");
+    if (!previewEl) return null;
+
+    const widthPx = 420;
+    const padPx = 24;
+    const contentWidth = widthPx - padPx * 2;
+    const tempWrap = document.createElement("div");
+    tempWrap.style.position = "fixed";
+    tempWrap.style.left = "-9999px";
+    tempWrap.style.top = "0";
+    tempWrap.style.width = `${contentWidth}px`;
+    tempWrap.style.fontFamily = '"Courier New", Courier, monospace';
+    tempWrap.style.fontSize = "15px";
+    tempWrap.style.lineHeight = "1.4";
+    tempWrap.style.color = "#000000";
+    tempWrap.style.background = "#ffffff";
+    tempWrap.style.padding = "12px";
+    tempWrap.innerHTML = previewEl.innerHTML;
+    document.body.appendChild(tempWrap);
+
+    const measuredHeight = Math.max(260, tempWrap.scrollHeight + padPx * 2);
+    const canvas = document.createElement("canvas");
+    const scale = 2;
+    canvas.width = widthPx * scale;
+    canvas.height = measuredHeight * scale;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, widthPx, measuredHeight);
+
+    ctx.fillStyle = "#000000";
+    ctx.textBaseline = "top";
+
+    function drawNode(node, yCursor, indent) {
+      let y = yCursor;
+      if (node.nodeType === Node.TEXT_NODE) {
+        const txt = node.textContent.replace(/\s+/g, " ").trim();
+        if (!txt) return y;
+        ctx.font = "15px 'Courier New', Courier, monospace";
+        ctx.textAlign = "left";
+        const words = txt.split(" ");
+        let line = "";
+        for (let i = 0; i < words.length; i++) {
+          const testLine = line ? `${line} ${words[i]}` : words[i];
+          if (ctx.measureText(testLine).width > contentWidth - indent && line) {
+            ctx.fillText(line, padPx + indent, y);
+            y += 20;
+            line = words[i];
+          } else {
+            line = testLine;
+          }
+        }
+        if (line) {
+          ctx.fillText(line, padPx + indent, y);
+          y += 20;
+        }
+        return y;
+      }
+
+      if (node.nodeType !== Node.ELEMENT_NODE) return y;
+      const el = node;
+      const cls = el.className || "";
+      const isBold = cls.includes("r-bold") || el.tagName === "STRONG";
+      const isCenter = cls.includes("r-center");
+      const isDivider = cls.includes("r-divider");
+      const isRow = cls.includes("r-row");
+      const fontSize = parseFloat(el.style.fontSize) || 15;
+      const pxFont = Math.round(fontSize * 1.15);
+
+      if (isDivider) {
+        y += 6;
+        ctx.save();
+        ctx.strokeStyle = "#334155";
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padPx, y);
+        ctx.lineTo(widthPx - padPx, y);
+        ctx.stroke();
+        ctx.restore();
+        return y + 10;
+      }
+
+      if (isRow) {
+        const spans = Array.from(el.children);
+        const leftText = (spans[0] ? spans[0].textContent : "").trim();
+        const rightText = (spans[1] ? spans[1].textContent : "").trim();
+        ctx.font = `${isBold ? "bold " : ""}${pxFont}px 'Courier New', Courier, monospace`;
+        ctx.textAlign = "left";
+        ctx.fillText(leftText, padPx + indent, y);
+        if (rightText) {
+          ctx.textAlign = "right";
+          ctx.fillText(rightText, widthPx - padPx, y);
+        }
+        return y + pxFont + 6;
+      }
+
+      if (el.children.length === 0) {
+        const txt = el.textContent.trim();
+        if (!txt) return y;
+        ctx.font = `${isBold ? "bold " : ""}${pxFont}px 'Courier New', Courier, monospace`;
+        ctx.textAlign = isCenter ? "center" : "left";
+        const xPos = isCenter ? widthPx / 2 : padPx + indent;
+        ctx.fillText(txt, xPos, y);
+        return y + pxFont + 6;
+      }
+
+      const nextIndent = indent + (parseFloat(el.style.paddingLeft) || 0);
+      Array.from(el.childNodes).forEach(child => {
+        y = drawNode(child, y, nextIndent);
+      });
+      return y + (parseFloat(el.style.marginBottom) || 0);
+    }
+
+    let cursorY = padPx;
+    Array.from(tempWrap.childNodes).forEach(child => {
+      cursorY = drawNode(child, cursorY, 0);
+    });
+
+    document.body.removeChild(tempWrap);
+
+    return await new Promise(resolve => {
+      canvas.toBlob(blob => resolve(blob), "image/png");
+    });
+  }
+
+  async function shareReceiptImage() {
+    try {
+      const blob = await renderReceiptToPngBlob();
+      if (!blob) return alert("Unable to create receipt image.");
+      const fileName = `ramilas-receipt-${Date.now()}.png`;
+      const file = new File([blob], fileName, { type: "image/png" });
+
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: settings.name || "Receipt",
+          text: `${settings.name || "Ramila's Catering POS"} Receipt`
+        });
+        return;
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      alert("Receipt image saved to your device downloads/gallery!");
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      alert("Could not share receipt image: " + (err && err.message ? err.message : "Unknown error"));
+    }
   }
 
   function completeAndPrintOrder() {
@@ -2823,8 +3121,9 @@
       ? document.getElementById("order-special-instructions").value.trim()
       : "";
 
-    const { subtotal, tax, delivery, tip, grossTotal, prepaidAmount, balanceDue } = calculateTotals();
+    const { subtotal, tax, delivery, tip, grossTotal, prepaidAmount, finalPaymentAmount, balanceDue } = calculateTotals();
     const prepaidType = isPrepaid === "Yes" ? document.getElementById("prepaid-type").value : "";
+    const finalPaymentType = hasFinalPayment === "Yes" ? document.getElementById("final-payment-type").value : "";
 
     const isUpdate = editingTxnIdx !== -1 && transactions[editingTxnIdx];
     const existingTxn = isUpdate ? transactions[editingTxnIdx] : null;
@@ -2848,6 +3147,9 @@
       isPrepaid,
       prepaidAmount,
       prepaidType,
+      hasFinalPayment,
+      finalPaymentAmount,
+      finalPaymentType,
       deliveryAddress,
       items: JSON.parse(JSON.stringify(cart)),
       subtotal,
@@ -2951,6 +3253,7 @@
       const addrText = t.deliveryAddress ? formatAddressLines(t.deliveryAddress).join(" ").toLowerCase() : "";
       const specText = (t.specialInstructions || "").toLowerCase();
       const prepText = t.isPrepaid === "Yes" ? `prepaid ${t.prepaidType || ""}`.toLowerCase() : "";
+      const finalText = t.hasFinalPayment === "Yes" ? `final ${t.finalPaymentType || ""}`.toLowerCase() : "";
       const schedText = `${t.pickupDate || ""} ${t.pickupDay || ""} ${t.pickupExactTime || ""} ${t.custTime || ""}`.toLowerCase();
       return (
         txnStatus.toLowerCase().includes(query) ||
@@ -2961,7 +3264,8 @@
         itemsText.includes(query) ||
         addrText.includes(query) ||
         specText.includes(query) ||
-        prepText.includes(query)
+        prepText.includes(query) ||
+        finalText.includes(query)
       );
     });
 
@@ -2998,7 +3302,8 @@
       const tipAmt = Number(t.tip) || 0;
       const gross = Number(t.grossTotal != null ? t.grossTotal : t.total) || 0;
       const prepaidAmt = t.isPrepaid === "Yes" ? (Number(t.prepaidAmount) || 0) : 0;
-      const due = t.balanceDue != null ? Number(t.balanceDue) : Math.max(0, gross - prepaidAmt);
+      const finalAmt = t.hasFinalPayment === "Yes" ? (Number(t.finalPaymentAmount) || 0) : 0;
+      const due = t.balanceDue != null ? Number(t.balanceDue) : Math.max(0, gross - prepaidAmt - finalAmt);
       const scheduleStr = (t.pickupDate || t.pickupDay || t.pickupExactTime)
         ? formatScheduleDisplay(t.pickupDate, t.pickupDay, t.pickupExactTime)
         : (t.custTime || "");
@@ -3025,9 +3330,10 @@
             <span style="font-size:0.75rem; background:#e2e8f0; padding:2px 6px; border-radius:4px; font-weight:600;">${t.orderType}</span>
             ${t.isUber === "Yes" ? `<span style="font-size:0.75rem; background:#000; color:#fff; padding:2px 6px; border-radius:4px; font-weight:600;">Uber</span>` : ""}
             ${prepaidAmt > 0 ? `<span style="font-size:0.75rem; background:#dcfce7; color:#166534; padding:2px 6px; border-radius:4px; font-weight:700;">Prepaid $${prepaidAmt.toFixed(2)} (${t.prepaidType})</span>` : ""}
+            ${finalAmt > 0 ? `<span style="font-size:0.75rem; background:#dbeafe; color:#1e40af; padding:2px 6px; border-radius:4px; font-weight:700;">Final $${finalAmt.toFixed(2)} (${t.finalPaymentType})</span>` : ""}
           </div>
           <div class="history-total">
-            ${prepaidAmt > 0 ? `<span style="font-size:0.78rem; color:var(--muted); font-weight:600; margin-right:6px;">Total $${gross.toFixed(2)}</span>Due $${due.toFixed(2)}` : `$${gross.toFixed(2)}`}
+            ${(prepaidAmt + finalAmt) > 0 ? `<span style="font-size:0.78rem; color:var(--muted); font-weight:600; margin-right:6px;">Total $${gross.toFixed(2)}</span>Due $${due.toFixed(2)}` : `$${gross.toFixed(2)}`}
           </div>
         </div>
         <div class="history-meta">
@@ -3570,7 +3876,7 @@
 
   function exportBackup() {
     const payload = {
-      version: 24,
+      version: 25,
       exportedAt: new Date().toISOString(),
       settings,
       menu,
@@ -3862,8 +4168,8 @@
             <select style="padding:5px 6px; font-size:0.8rem;" onchange="changePortionLabel(${mIdx}, ${vIdx}, this.value)">
               ${optionChoices.join("")}
             </select>
-            <input type="number" step="0.5" min="0" value="${v.price}" style="padding:5px 6px; font-size:0.8rem;"
-              onchange="updatePrice(${mIdx}, ${vIdx}, this.value)" />
+            <input type="text" inputmode="decimal" value="${v.price}" style="padding:5px 6px; font-size:0.8rem;"
+              onblur="updatePrice(${mIdx}, ${vIdx}, this.value, this)" onkeydown="if(event.key==='Enter'){this.blur();}" />
             <button type="button" class="btn-mini del" style="margin-left:0; padding:5px 0; text-align:center;"
               onclick="removePortionOption(${mIdx}, ${vIdx})" title="Remove portion">−</button>
           </div>
@@ -3877,7 +4183,7 @@
             <select id="add-portion-select-${mIdx}" style="padding:5px 6px; font-size:0.8rem;">
               ${remainingPresets.map(p => `<option value="${p.label}">${p.label}</option>`).join("")}
             </select>
-            <input type="number" id="add-portion-price-${mIdx}" step="0.5" min="0" value="${remainingPresets[0].price}" placeholder="Price" style="padding:5px 6px; font-size:0.8rem;" />
+            <input type="text" inputmode="decimal" id="add-portion-price-${mIdx}" value="${remainingPresets[0].price}" placeholder="Price" style="padding:5px 6px; font-size:0.8rem;" onblur="finalizeMoneyField(this, false)" onkeydown="handleMoneyEnter(event, this, false)" />
             <button type="button" class="btn-mini print" style="padding:5px 8px;" onclick="addPortionOption(${mIdx})">+ Add</button>
           </div>
         `
@@ -4027,7 +4333,7 @@
     const priceInp = document.getElementById(`add-portion-price-${mIdx}`);
     if (!sel) return;
     const label = sel.value;
-    const price = Math.max(0, parseFloat(priceInp.value) || 0);
+    const price = parseMoneyValue(priceInp.value);
     if (menu[mIdx].variants.some(v => v.label === label)) return;
     requestMenuItemChange(
       `<strong>Add Portion (${menu[mIdx].name}):</strong> Add "<strong>${label}</strong>" at <strong>$${price.toFixed(2)}</strong>?`,
@@ -4195,11 +4501,15 @@
     );
   }
 
-  function updatePrice(mIdx, vIdx, val) {
+  function updatePrice(mIdx, vIdx, val, inputEl) {
     const variant = menu[mIdx].variants[vIdx];
     if (!variant) return;
+    const formattedStr = formatMoneyOnFinish(val, false);
+    if (inputEl && inputEl.value !== formattedStr) {
+      inputEl.value = formattedStr;
+    }
     const oldPrice = Number(variant.price) || 0;
-    const nextPrice = Math.max(0, parseFloat(val) || 0);
+    const nextPrice = parseMoneyValue(formattedStr);
     if (oldPrice === nextPrice) return;
     requestMenuItemChange(
       `<strong>Price Change (${menu[mIdx].name} — ${variant.label}):</strong> Change price from <strong>$${oldPrice.toFixed(2)}</strong> to <strong>$${nextPrice.toFixed(2)}</strong>?`,
