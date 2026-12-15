@@ -3077,93 +3077,156 @@
   }
 
   /* ================= SHARE RECEIPT AS IMAGE (TEXT / GMAIL / GALLERY) ================= */
-  function toXhtmlFragment(htmlStr) {
-    const temp = document.createElement("div");
-    temp.innerHTML = htmlStr;
-    const serializer = new XMLSerializer();
-    return Array.from(temp.childNodes)
-      .map(n => serializer.serializeToString(n))
-      .join("");
-  }
-
   async function renderReceiptToPngBlob() {
     const previewEl = document.getElementById("receipt-preview");
     if (!previewEl) return null;
 
     const cardWidth = 420;
-    const outerPad = 24;
-    const innerWidth = cardWidth - outerPad * 2;
-    const xhtmlBody = toXhtmlFragment(previewEl.innerHTML);
+    const padX = 28;
+    const padY = 28;
+    const contentWidth = cardWidth - padX * 2;
 
-    const measureEl = document.createElement("div");
-    measureEl.style.position = "fixed";
-    measureEl.style.left = "-9999px";
-    measureEl.style.top = "0";
-    measureEl.style.width = `${innerWidth}px`;
-    measureEl.style.padding = "18px";
-    measureEl.style.background = "#ffffff";
-    measureEl.style.color = "#000000";
-    measureEl.style.fontFamily = '"Courier New", Courier, monospace';
-    measureEl.style.fontSize = "14px";
-    measureEl.style.lineHeight = "1.4";
-    measureEl.innerHTML = `
-      <style>
-        .r-center { text-align: center; }
-        .r-bold { font-weight: bold; }
-        .r-divider { border-top: 1px dashed #000; margin: 7px 0; }
-        .r-row { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
-      </style>
-      ${xhtmlBody}
-    `;
-    document.body.appendChild(measureEl);
-    const measuredHeight = Math.max(240, Math.ceil(measureEl.getBoundingClientRect().height) + 16);
-    document.body.removeChild(measureEl);
-
-    const totalCanvasHeight = measuredHeight + outerPad * 2;
-    const svgString = `
-      <svg xmlns="http://www.w3.org/2000/svg" width="${cardWidth}" height="${totalCanvasHeight}">
-        <foreignObject x="${outerPad}" y="${outerPad}" width="${innerWidth}" height="${measuredHeight}">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="box-sizing:border-box; width:100%; padding:18px; background:#ffffff; color:#000000; font-family:'Courier New', Courier, monospace; font-size:14px; line-height:1.4; border-radius:12px;">
-            <style>
-              * { box-sizing: border-box; margin: 0; padding: 0; }
-              .r-center { text-align: center; }
-              .r-bold { font-weight: bold; }
-              .r-divider { border-top: 1px dashed #000; margin: 7px 0; }
-              .r-row { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
-            </style>
-            ${xhtmlBody}
-          </div>
-        </foreignObject>
-      </svg>
-    `.trim();
-
-    const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
-    const svgUrl = URL.createObjectURL(svgBlob);
-
-    try {
-      const img = await new Promise((resolve, reject) => {
-        const im = new Image();
-        im.onload = () => resolve(im);
-        im.onerror = reject;
-        im.src = svgUrl;
-      });
-
-      const scale = 2;
-      const canvas = document.createElement("canvas");
-      canvas.width = cardWidth * scale;
-      canvas.height = totalCanvasHeight * scale;
-      const ctx = canvas.getContext("2d");
-      ctx.scale(scale, scale);
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fillRect(0, 0, cardWidth, totalCanvasHeight);
-      ctx.drawImage(img, 0, 0, cardWidth, totalCanvasHeight);
-
-      return await new Promise(resolve => {
-        canvas.toBlob(blob => resolve(blob), "image/png");
-      });
-    } finally {
-      URL.revokeObjectURL(svgUrl);
+    function wrapText(ctx, text, maxWidth) {
+      const clean = String(text || "").replace(/\s+/g, " ").trim();
+      if (!clean) return [];
+      const words = clean.split(" ");
+      const lines = [];
+      let cur = "";
+      for (let i = 0; i < words.length; i++) {
+        const test = cur ? `${cur} ${words[i]}` : words[i];
+        if (ctx.measureText(test).width > maxWidth && cur) {
+          lines.push(cur);
+          cur = words[i];
+        } else {
+          cur = test;
+        }
+      }
+      if (cur) lines.push(cur);
+      return lines;
     }
+
+    const drawOps = [];
+    Array.from(previewEl.children).forEach(el => {
+      const cls = el.className || "";
+      const isDivider = cls.includes("r-divider");
+      const isRow = cls.includes("r-row");
+      const isCenter = cls.includes("r-center");
+      const isBold = cls.includes("r-bold");
+      const fontPx = Math.round((parseFloat(el.style.fontSize) || 13) * 1.15);
+
+      if (isDivider) {
+        drawOps.push({ type: "divider" });
+        return;
+      }
+
+      if (isRow) {
+        const cols = Array.from(el.children);
+        const left = (cols[0] ? cols[0].textContent : "").replace(/\s+/g, " ").trim();
+        const right = (cols[1] ? cols[1].textContent : "").replace(/\s+/g, " ").trim();
+        drawOps.push({ type: "row", left, right, bold: isBold, fontPx });
+        return;
+      }
+
+      if (el.children.length > 0 && !isCenter) {
+        Array.from(el.children).forEach(child => {
+          const cCls = child.className || "";
+          const cFontPx = Math.round((parseFloat(child.style.fontSize) || 13) * 1.15);
+          const indentPx = parseFloat(child.style.paddingLeft) || 0;
+          if (cCls.includes("r-row")) {
+            const cols = Array.from(child.children);
+            const left = (cols[0] ? cols[0].textContent : "").replace(/\s+/g, " ").trim();
+            const right = (cols[1] ? cols[1].textContent : "").replace(/\s+/g, " ").trim();
+            drawOps.push({ type: "row", left, right, bold: cCls.includes("r-bold"), fontPx: cFontPx, indentPx });
+          } else {
+            drawOps.push({ type: "text", text: child.textContent, bold: cCls.includes("r-bold"), center: cCls.includes("r-center"), fontPx: cFontPx, indentPx });
+          }
+        });
+        drawOps.push({ type: "gap", px: 6 });
+        return;
+      }
+
+      drawOps.push({ type: "text", text: el.textContent, bold: isBold, center: isCenter, fontPx, indentPx: 0 });
+    });
+
+    const scratchCanvas = document.createElement("canvas");
+    const scratchCtx = scratchCanvas.getContext("2d");
+
+    let totalHeight = padY * 2;
+    drawOps.forEach(op => {
+      if (op.type === "divider") {
+        totalHeight += 18;
+      } else if (op.type === "gap") {
+        totalHeight += op.px;
+      } else if (op.type === "row") {
+        scratchCtx.font = `${op.bold ? "bold " : ""}${op.fontPx}px 'Courier New', Courier, monospace`;
+        const rightW = op.right ? scratchCtx.measureText(op.right).width + 14 : 0;
+        const leftMaxW = Math.max(80, contentWidth - (op.indentPx || 0) - rightW);
+        const leftLines = wrapText(scratchCtx, op.left, leftMaxW);
+        totalHeight += Math.max(1, leftLines.length) * (op.fontPx + 6) + 2;
+      } else if (op.type === "text") {
+        scratchCtx.font = `${op.bold ? "bold " : ""}${op.fontPx}px 'Courier New', Courier, monospace`;
+        const lines = wrapText(scratchCtx, op.text, contentWidth - (op.indentPx || 0));
+        totalHeight += Math.max(0, lines.length) * (op.fontPx + 6);
+      }
+    });
+
+    const scale = 2;
+    const canvas = document.createElement("canvas");
+    canvas.width = cardWidth * scale;
+    canvas.height = Math.max(240, totalHeight) * scale;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, cardWidth, totalHeight);
+    ctx.fillStyle = "#000000";
+    ctx.textBaseline = "top";
+
+    let y = padY;
+    drawOps.forEach(op => {
+      if (op.type === "divider") {
+        y += 6;
+        ctx.save();
+        ctx.strokeStyle = "#334155";
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padX, y);
+        ctx.lineTo(cardWidth - padX, y);
+        ctx.stroke();
+        ctx.restore();
+        y += 12;
+      } else if (op.type === "gap") {
+        y += op.px;
+      } else if (op.type === "row") {
+        ctx.font = `${op.bold ? "bold " : ""}${op.fontPx}px 'Courier New', Courier, monospace`;
+        ctx.textAlign = "right";
+        if (op.right) {
+          ctx.fillText(op.right, cardWidth - padX, y);
+        }
+        const rightW = op.right ? ctx.measureText(op.right).width + 14 : 0;
+        const leftMaxW = Math.max(80, contentWidth - (op.indentPx || 0) - rightW);
+        const leftLines = wrapText(ctx, op.left, leftMaxW);
+        ctx.textAlign = "left";
+        leftLines.forEach((line, idx) => {
+          ctx.fillText(line, padX + (op.indentPx || 0), y + idx * (op.fontPx + 6));
+        });
+        y += Math.max(1, leftLines.length) * (op.fontPx + 6) + 2;
+      } else if (op.type === "text") {
+        ctx.font = `${op.bold ? "bold " : ""}${op.fontPx}px 'Courier New', Courier, monospace`;
+        const lines = wrapText(ctx, op.text, contentWidth - (op.indentPx || 0));
+        lines.forEach(line => {
+          ctx.textAlign = op.center ? "center" : "left";
+          const x = op.center ? cardWidth / 2 : padX + (op.indentPx || 0);
+          ctx.fillText(line, x, y);
+          y += op.fontPx + 6;
+        });
+      }
+    });
+
+    return await new Promise(resolve => {
+      canvas.toBlob(blob => resolve(blob), "image/png");
+    });
   }
 
   async function shareReceiptImage() {
@@ -4133,7 +4196,7 @@
 
   function exportBackup() {
     const payload = {
-      version: 27,
+      version: 28,
       exportedAt: new Date().toISOString(),
       settings,
       menu,
