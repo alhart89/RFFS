@@ -458,6 +458,83 @@
     }
     .btn-backup.import { background: #0f766e; }
 
+    /* Customers Tab Styles */
+    .cust-filter-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 520px) {
+      .cust-filter-row { grid-template-columns: 180px minmax(0, 1fr); }
+    }
+    .leaderboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 680px) {
+      .leaderboard-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    }
+    .leaderboard-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-width: 0;
+    }
+    .leaderboard-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .leader-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.84rem;
+    }
+    .leader-row:last-child { border-bottom: none; }
+    .leader-rank {
+      width: 22px;
+      height: 22px;
+      border-radius: 99px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .leader-rank.top3 { background: var(--accent); }
+    .leader-name { font-weight: 700; color: var(--text); word-break: break-word; }
+    .leader-phone { font-size: 0.74rem; color: var(--muted); }
+    .leader-metric { font-weight: 800; color: var(--primary); white-space: nowrap; text-align: right; }
+    .customer-directory-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     /* Prep Tab Styles */
     .prep-date-box {
       background: #f8fafc;
@@ -1078,7 +1155,7 @@
     .r-center { text-align: center; }
     .r-bold { font-weight: bold; }
     .r-divider { border-top: 1px dashed #000; margin: 6px 0; }
-    .r-row { display: flex; justify-content: space-between; }
+    .r-row { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
 
     @media print {
       @page {
@@ -1145,6 +1222,7 @@
     <button class="btn-sm active" id="tab-pos" onclick="switchTab('pos')">Register</button>
     <button class="btn-sm" id="tab-history" onclick="switchTab('history')">Orders (<span id="open-orders-badge">0</span>)</button>
     <button class="btn-sm" id="tab-prep" onclick="switchTab('prep')">Prep</button>
+    <button class="btn-sm" id="tab-customers" onclick="switchTab('customers')">Customers</button>
     <button class="btn-sm" id="tab-sales" onclick="switchTab('sales')">Sales</button>
     <button class="btn-sm" id="tab-edit" onclick="switchTab('edit')">Menu</button>
   </div>
@@ -1439,6 +1517,48 @@
     </div>
 
     <div id="prep-list-wrap"></div>
+  </div>
+</div>
+
+<!-- CUSTOMERS VIEW -->
+<div class="container view-section" id="customers-view" style="max-width:820px;">
+  <div class="panel">
+    <h2>
+      <span>Customers (Tracked by Phone)</span>
+      <span style="font-size:0.8rem; color:var(--muted);" id="cust-directory-count">0 customers</span>
+    </h2>
+
+    <div class="cust-filter-row">
+      <div class="field-wrap">
+        <label for="cust-year-select">Timeframe</label>
+        <select id="cust-year-select" onchange="renderCustomers()"></select>
+      </div>
+      <div class="field-wrap">
+        <label for="cust-search-input">Search Customer</label>
+        <input type="search" id="cust-search-input" placeholder="Search by name or phone number..." oninput="renderCustomers()" />
+      </div>
+    </div>
+
+    <div class="leaderboard-grid">
+      <div class="leaderboard-card">
+        <div class="leaderboard-title">
+          <span>Top 10 by Dollars Spent</span>
+          <span style="font-size:0.72rem; color:var(--muted);">Spend</span>
+        </div>
+        <div id="top-spend-list"></div>
+      </div>
+
+      <div class="leaderboard-card">
+        <div class="leaderboard-title">
+          <span>Top 10 by Orders</span>
+          <span style="font-size:0.72rem; color:var(--muted);">Orders</span>
+        </div>
+        <div id="top-orders-list"></div>
+      </div>
+    </div>
+
+    <h3 style="font-size:0.92rem; margin-bottom:8px; color:var(--primary);">All Customers</h3>
+    <div id="customer-directory-list"></div>
   </div>
 </div>
 
@@ -1855,6 +1975,14 @@
     return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
   }
 
+  function normalizePhoneKey(raw) {
+    let digits = String(raw || "").replace(/\D/g, "");
+    if (digits.length === 11 && digits.startsWith("1")) {
+      digits = digits.slice(1);
+    }
+    return digits;
+  }
+
   function handlePhoneInput(input) {
     const formatted = formatPhoneNumber(input.value);
     if (input.value !== formatted) {
@@ -2170,6 +2298,8 @@
     renderCart();
     renderHistory();
     renderPrep();
+    populateCustomerYearDropdown();
+    renderCustomers();
     populatePeriodDropdown();
     renderSales();
   }
@@ -2400,12 +2530,14 @@
     document.getElementById("tab-pos").classList.toggle("active", tab === "pos");
     document.getElementById("tab-history").classList.toggle("active", tab === "history");
     document.getElementById("tab-prep").classList.toggle("active", tab === "prep");
+    document.getElementById("tab-customers").classList.toggle("active", tab === "customers");
     document.getElementById("tab-sales").classList.toggle("active", tab === "sales");
     document.getElementById("tab-edit").classList.toggle("active", tab === "edit");
 
     document.getElementById("pos-view").classList.toggle("hidden", tab !== "pos");
     document.getElementById("history-view").classList.toggle("active", tab === "history");
     document.getElementById("prep-view").classList.toggle("active", tab === "prep");
+    document.getElementById("customers-view").classList.toggle("active", tab === "customers");
     document.getElementById("sales-view").classList.toggle("active", tab === "sales");
     document.getElementById("edit-view").classList.toggle("active", tab === "edit");
     document.getElementById("mobile-bar").style.display = tab === "pos" ? "flex" : "none";
@@ -2415,6 +2547,10 @@
 
     if (tab === "history") renderHistory();
     if (tab === "prep") renderPrep();
+    if (tab === "customers") {
+      populateCustomerYearDropdown();
+      renderCustomers();
+    }
     if (tab === "sales") {
       populatePeriodDropdown();
       renderSales();
@@ -2852,13 +2988,13 @@
       const extra = Number(item.extraCharge) || 0;
       const optLabel = formatItemOptionLabel(item);
       return `
-        <div style="margin-bottom:4px;">
+        <div style="margin-bottom:5px;">
           <div class="r-row">
-            <span>${item.qty}x ${item.name} (${optLabel})</span>
-            <span>$${baseTotal.toFixed(2)}</span>
+            <span style="flex:1; min-width:0; word-break:break-word;">${item.qty}x ${item.name} (${optLabel})</span>
+            <span style="flex-shrink:0; white-space:nowrap;">$${baseTotal.toFixed(2)}</span>
           </div>
-          ${item.note ? `<div style="font-size:11px; padding-left:10px;">* ${item.note}</div>` : ""}
-          ${extra > 0 ? `<div class="r-row" style="font-size:11px; padding-left:10px;"><span>+ Special Request Fee</span><span>$${extra.toFixed(2)}</span></div>` : ""}
+          ${item.note ? `<div style="font-size:11px; padding-left:10px; word-break:break-word;">* ${item.note}</div>` : ""}
+          ${extra > 0 ? `<div class="r-row" style="font-size:11px; padding-left:10px;"><span>+ Special Request Fee</span><span style="white-space:nowrap;">$${extra.toFixed(2)}</span></div>` : ""}
         </div>
       `;
     }).join("");
@@ -2870,7 +3006,7 @@
         addressHtml = `
           <div class="r-divider"></div>
           <div class="r-bold">DELIVERY ADDRESS:</div>
-          ${addrLines.map(l => `<div>${l}</div>`).join("")}
+          ${addrLines.map(l => `<div style="word-break:break-word;">${l}</div>`).join("")}
         `;
       }
     }
@@ -2880,7 +3016,7 @@
       specialInstHtml = `
         <div class="r-divider"></div>
         <div class="r-bold">SPECIAL INSTRUCTIONS:</div>
-        <div>${txn.specialInstructions}</div>
+        <div style="word-break:break-word;">${txn.specialInstructions}</div>
       `;
     }
 
@@ -2893,12 +3029,12 @@
 
     let paymentsReceiptHtml = "";
     if (totalPaid > 0) {
-      paymentsReceiptHtml += `<div class="r-row"><span>Order Total:</span><span>$${gross.toFixed(2)}</span></div>`;
+      paymentsReceiptHtml += `<div class="r-row"><span>Order Total:</span><span style="white-space:nowrap;">$${gross.toFixed(2)}</span></div>`;
       if (prepaidAmt > 0) {
-        paymentsReceiptHtml += `<div class="r-row"><span>Prepaid (${txn.prepaidType || "Paid"}):</span><span>-$${prepaidAmt.toFixed(2)}</span></div>`;
+        paymentsReceiptHtml += `<div class="r-row"><span>Prepaid (${txn.prepaidType || "Paid"}):</span><span style="white-space:nowrap;">-$${prepaidAmt.toFixed(2)}</span></div>`;
       }
       if (finalAmt > 0) {
-        paymentsReceiptHtml += `<div class="r-row"><span>Final Payment (${txn.finalPaymentType || "Paid"}):</span><span>-$${finalAmt.toFixed(2)}</span></div>`;
+        paymentsReceiptHtml += `<div class="r-row"><span>Final Payment (${txn.finalPaymentType || "Paid"}):</span><span style="white-space:nowrap;">-$${finalAmt.toFixed(2)}</span></div>`;
       }
     }
 
@@ -2920,153 +3056,114 @@
       </div>
       ${showUberOnReceipt ? `<div class="r-row r-bold"><span>STATUS: ${statusLabel}</span><span></span></div>` : ""}
       <div class="r-divider"></div>
-      <div>Order Placed: ${txn.date}${txn.editedAt ? " (UPDATED)" : ""}</div>
-      <div>Customer: ${txn.custName}</div>
+      <div style="word-break:break-word;">Order Placed: ${txn.date}${txn.editedAt ? " (UPDATED)" : ""}</div>
+      <div style="word-break:break-word;">Customer: ${txn.custName}</div>
       ${txn.custPhone ? `<div>Phone: ${formatPhoneNumber(txn.custPhone)}</div>` : ""}
-      ${scheduleStr ? `<div class="r-bold">${txn.orderType}: ${scheduleStr}</div>` : ""}
+      ${scheduleStr ? `<div class="r-bold" style="word-break:break-word;">${txn.orderType}: ${scheduleStr}</div>` : ""}
       ${addressHtml}
       ${specialInstHtml}
       <div class="r-divider"></div>
       ${itemsHtml}
       <div class="r-divider"></div>
-      <div class="r-row"><span>Subtotal:</span><span>$${txn.subtotal.toFixed(2)}</span></div>
-      ${txn.tax > 0 ? `<div class="r-row"><span>Tax:</span><span>$${txn.tax.toFixed(2)}</span></div>` : ""}
-      ${txn.delivery > 0 ? `<div class="r-row"><span>Delivery/Fee:</span><span>$${txn.delivery.toFixed(2)}</span></div>` : ""}
-      ${tipAmt > 0 ? `<div class="r-row"><span>Tip:</span><span>$${tipAmt.toFixed(2)}</span></div>` : ""}
+      <div class="r-row"><span>Subtotal:</span><span style="white-space:nowrap;">$${txn.subtotal.toFixed(2)}</span></div>
+      ${txn.tax > 0 ? `<div class="r-row"><span>Tax:</span><span style="white-space:nowrap;">$${txn.tax.toFixed(2)}</span></div>` : ""}
+      ${txn.delivery > 0 ? `<div class="r-row"><span>Delivery/Fee:</span><span style="white-space:nowrap;">$${txn.delivery.toFixed(2)}</span></div>` : ""}
+      ${tipAmt > 0 ? `<div class="r-row"><span>Tip:</span><span style="white-space:nowrap;">$${tipAmt.toFixed(2)}</span></div>` : ""}
       ${paymentsReceiptHtml}
-      <div class="r-row r-bold" style="font-size:15px; margin-top:4px;"><span>${totalPaid > 0 ? "BALANCE DUE:" : "TOTAL DUE:"}</span><span>$${due.toFixed(2)}</span></div>
+      <div class="r-row r-bold" style="font-size:15px; margin-top:4px;"><span>${totalPaid > 0 ? "BALANCE DUE:" : "TOTAL DUE:"}</span><span style="white-space:nowrap;">$${due.toFixed(2)}</span></div>
       <div class="r-divider"></div>
       <div class="r-center" style="font-size:11px; margin-top:6px;">Salamat! Thank you for supporting our kitchen!</div>
     `;
   }
 
   /* ================= SHARE RECEIPT AS IMAGE (TEXT / GMAIL / GALLERY) ================= */
+  function toXhtmlFragment(htmlStr) {
+    const temp = document.createElement("div");
+    temp.innerHTML = htmlStr;
+    const serializer = new XMLSerializer();
+    return Array.from(temp.childNodes)
+      .map(n => serializer.serializeToString(n))
+      .join("");
+  }
+
   async function renderReceiptToPngBlob() {
     const previewEl = document.getElementById("receipt-preview");
     if (!previewEl) return null;
 
-    const widthPx = 420;
-    const padPx = 24;
-    const contentWidth = widthPx - padPx * 2;
-    const tempWrap = document.createElement("div");
-    tempWrap.style.position = "fixed";
-    tempWrap.style.left = "-9999px";
-    tempWrap.style.top = "0";
-    tempWrap.style.width = `${contentWidth}px`;
-    tempWrap.style.fontFamily = '"Courier New", Courier, monospace';
-    tempWrap.style.fontSize = "15px";
-    tempWrap.style.lineHeight = "1.4";
-    tempWrap.style.color = "#000000";
-    tempWrap.style.background = "#ffffff";
-    tempWrap.style.padding = "12px";
-    tempWrap.innerHTML = previewEl.innerHTML;
-    document.body.appendChild(tempWrap);
+    const cardWidth = 420;
+    const outerPad = 24;
+    const innerWidth = cardWidth - outerPad * 2;
+    const xhtmlBody = toXhtmlFragment(previewEl.innerHTML);
 
-    const measuredHeight = Math.max(260, tempWrap.scrollHeight + padPx * 2);
-    const canvas = document.createElement("canvas");
-    const scale = 2;
-    canvas.width = widthPx * scale;
-    canvas.height = measuredHeight * scale;
-    const ctx = canvas.getContext("2d");
-    ctx.scale(scale, scale);
+    const measureEl = document.createElement("div");
+    measureEl.style.position = "fixed";
+    measureEl.style.left = "-9999px";
+    measureEl.style.top = "0";
+    measureEl.style.width = `${innerWidth}px`;
+    measureEl.style.padding = "18px";
+    measureEl.style.background = "#ffffff";
+    measureEl.style.color = "#000000";
+    measureEl.style.fontFamily = '"Courier New", Courier, monospace';
+    measureEl.style.fontSize = "14px";
+    measureEl.style.lineHeight = "1.4";
+    measureEl.innerHTML = `
+      <style>
+        .r-center { text-align: center; }
+        .r-bold { font-weight: bold; }
+        .r-divider { border-top: 1px dashed #000; margin: 7px 0; }
+        .r-row { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+      </style>
+      ${xhtmlBody}
+    `;
+    document.body.appendChild(measureEl);
+    const measuredHeight = Math.max(240, Math.ceil(measureEl.getBoundingClientRect().height) + 16);
+    document.body.removeChild(measureEl);
 
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, widthPx, measuredHeight);
+    const totalCanvasHeight = measuredHeight + outerPad * 2;
+    const svgString = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="${cardWidth}" height="${totalCanvasHeight}">
+        <foreignObject x="${outerPad}" y="${outerPad}" width="${innerWidth}" height="${measuredHeight}">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="box-sizing:border-box; width:100%; padding:18px; background:#ffffff; color:#000000; font-family:'Courier New', Courier, monospace; font-size:14px; line-height:1.4; border-radius:12px;">
+            <style>
+              * { box-sizing: border-box; margin: 0; padding: 0; }
+              .r-center { text-align: center; }
+              .r-bold { font-weight: bold; }
+              .r-divider { border-top: 1px dashed #000; margin: 7px 0; }
+              .r-row { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+            </style>
+            ${xhtmlBody}
+          </div>
+        </foreignObject>
+      </svg>
+    `.trim();
 
-    ctx.fillStyle = "#000000";
-    ctx.textBaseline = "top";
+    const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+    const svgUrl = URL.createObjectURL(svgBlob);
 
-    function drawNode(node, yCursor, indent) {
-      let y = yCursor;
-      if (node.nodeType === Node.TEXT_NODE) {
-        const txt = node.textContent.replace(/\s+/g, " ").trim();
-        if (!txt) return y;
-        ctx.font = "15px 'Courier New', Courier, monospace";
-        ctx.textAlign = "left";
-        const words = txt.split(" ");
-        let line = "";
-        for (let i = 0; i < words.length; i++) {
-          const testLine = line ? `${line} ${words[i]}` : words[i];
-          if (ctx.measureText(testLine).width > contentWidth - indent && line) {
-            ctx.fillText(line, padPx + indent, y);
-            y += 20;
-            line = words[i];
-          } else {
-            line = testLine;
-          }
-        }
-        if (line) {
-          ctx.fillText(line, padPx + indent, y);
-          y += 20;
-        }
-        return y;
-      }
-
-      if (node.nodeType !== Node.ELEMENT_NODE) return y;
-      const el = node;
-      const cls = el.className || "";
-      const isBold = cls.includes("r-bold") || el.tagName === "STRONG";
-      const isCenter = cls.includes("r-center");
-      const isDivider = cls.includes("r-divider");
-      const isRow = cls.includes("r-row");
-      const fontSize = parseFloat(el.style.fontSize) || 15;
-      const pxFont = Math.round(fontSize * 1.15);
-
-      if (isDivider) {
-        y += 6;
-        ctx.save();
-        ctx.strokeStyle = "#334155";
-        ctx.setLineDash([5, 4]);
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(padPx, y);
-        ctx.lineTo(widthPx - padPx, y);
-        ctx.stroke();
-        ctx.restore();
-        return y + 10;
-      }
-
-      if (isRow) {
-        const spans = Array.from(el.children);
-        const leftText = (spans[0] ? spans[0].textContent : "").trim();
-        const rightText = (spans[1] ? spans[1].textContent : "").trim();
-        ctx.font = `${isBold ? "bold " : ""}${pxFont}px 'Courier New', Courier, monospace`;
-        ctx.textAlign = "left";
-        ctx.fillText(leftText, padPx + indent, y);
-        if (rightText) {
-          ctx.textAlign = "right";
-          ctx.fillText(rightText, widthPx - padPx, y);
-        }
-        return y + pxFont + 6;
-      }
-
-      if (el.children.length === 0) {
-        const txt = el.textContent.trim();
-        if (!txt) return y;
-        ctx.font = `${isBold ? "bold " : ""}${pxFont}px 'Courier New', Courier, monospace`;
-        ctx.textAlign = isCenter ? "center" : "left";
-        const xPos = isCenter ? widthPx / 2 : padPx + indent;
-        ctx.fillText(txt, xPos, y);
-        return y + pxFont + 6;
-      }
-
-      const nextIndent = indent + (parseFloat(el.style.paddingLeft) || 0);
-      Array.from(el.childNodes).forEach(child => {
-        y = drawNode(child, y, nextIndent);
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = reject;
+        im.src = svgUrl;
       });
-      return y + (parseFloat(el.style.marginBottom) || 0);
+
+      const scale = 2;
+      const canvas = document.createElement("canvas");
+      canvas.width = cardWidth * scale;
+      canvas.height = totalCanvasHeight * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(scale, scale);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(0, 0, cardWidth, totalCanvasHeight);
+      ctx.drawImage(img, 0, 0, cardWidth, totalCanvasHeight);
+
+      return await new Promise(resolve => {
+        canvas.toBlob(blob => resolve(blob), "image/png");
+      });
+    } finally {
+      URL.revokeObjectURL(svgUrl);
     }
-
-    let cursorY = padPx;
-    Array.from(tempWrap.childNodes).forEach(child => {
-      cursorY = drawNode(child, cursorY, 0);
-    });
-
-    document.body.removeChild(tempWrap);
-
-    return await new Promise(resolve => {
-      canvas.toBlob(blob => resolve(blob), "image/png");
-    });
   }
 
   async function shareReceiptImage() {
@@ -3178,6 +3275,8 @@
     resetOrderForm();
     renderHistory();
     renderPrep();
+    populateCustomerYearDropdown();
+    renderCustomers();
     populatePeriodDropdown();
     renderSales();
   }
@@ -3226,6 +3325,8 @@
     updateOrderEditUI();
     renderHistory();
     renderPrep();
+    populateCustomerYearDropdown();
+    renderCustomers();
     populatePeriodDropdown();
     renderSales();
   }
@@ -3354,6 +3455,162 @@
       `;
       container.appendChild(card);
     });
+  }
+
+  /* ================= CUSTOMERS DATABASE TAB (BY PHONE) ================= */
+  function getTxnYearStr(txn) {
+    if (txn && txn.pickupDate && /^\d{4}-\d{2}-\d{2}$/.test(txn.pickupDate)) {
+      return txn.pickupDate.slice(0, 4);
+    }
+    const dt = getTxnDateObj(txn);
+    return String(dt.getFullYear());
+  }
+
+  function populateCustomerYearDropdown() {
+    const sel = document.getElementById("cust-year-select");
+    if (!sel) return;
+    const prev = sel.value;
+    const currentYear = String(new Date().getFullYear());
+    const yearsSet = new Set([currentYear]);
+
+    transactions.forEach(t => {
+      const key = normalizePhoneKey(t && t.custPhone);
+      if (key) {
+        yearsSet.add(getTxnYearStr(t));
+      }
+    });
+
+    const sortedYears = Array.from(yearsSet).sort((a, b) => b.localeCompare(a));
+    sel.innerHTML = `<option value="ALL">All Time</option>` +
+      sortedYears.map(y => `<option value="${y}">${y}</option>`).join("");
+
+    if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+      sel.value = prev;
+    } else if (Array.from(sel.options).some(o => o.value === currentYear)) {
+      sel.value = currentYear;
+    } else {
+      sel.value = "ALL";
+    }
+  }
+
+  function renderCustomers() {
+    const yearSel = document.getElementById("cust-year-select");
+    const searchInp = document.getElementById("cust-search-input");
+    if (!yearSel || !searchInp) return;
+
+    const selectedYear = yearSel.value || "ALL";
+    const query = searchInp.value.trim().toLowerCase();
+    const queryDigits = query.replace(/\D/g, "");
+
+    const customerMap = new Map();
+
+    transactions.forEach(t => {
+      const phoneKey = normalizePhoneKey(t && t.custPhone);
+      if (!phoneKey) return;
+      if (selectedYear !== "ALL" && getTxnYearStr(t) !== selectedYear) return;
+
+      const orderSpend = Number(t.grossTotal != null ? t.grossTotal : t.total) || 0;
+      const rawName = (t.custName || "").trim();
+      const displayName = (rawName && rawName.toLowerCase() !== "walk-in / guest") ? rawName : "Customer";
+
+      if (!customerMap.has(phoneKey)) {
+        customerMap.set(phoneKey, {
+          phoneKey,
+          phoneDisplay: formatPhoneNumber(phoneKey),
+          name: displayName,
+          totalSpend: 0,
+          orderCount: 0,
+          lastOrderTs: 0
+        });
+      }
+
+      const entry = customerMap.get(phoneKey);
+      entry.totalSpend += orderSpend;
+      entry.orderCount += 1;
+      const ts = getTxnDateObj(t).getTime() || 0;
+      if (ts >= entry.lastOrderTs) {
+        entry.lastOrderTs = ts;
+        if (displayName !== "Customer") {
+          entry.name = displayName;
+        }
+      } else if (entry.name === "Customer" && displayName !== "Customer") {
+        entry.name = displayName;
+      }
+    });
+
+    const allCustomers = Array.from(customerMap.values());
+
+    const top10Spend = [...allCustomers]
+      .sort((a, b) => b.totalSpend - a.totalSpend || b.orderCount - a.orderCount || a.name.localeCompare(b.name))
+      .slice(0, 10);
+
+    const top10Orders = [...allCustomers]
+      .sort((a, b) => b.orderCount - a.orderCount || b.totalSpend - a.totalSpend || a.name.localeCompare(b.name))
+      .slice(0, 10);
+
+    const spendListEl = document.getElementById("top-spend-list");
+    if (top10Spend.length === 0) {
+      spendListEl.innerHTML = `<div style="font-size:0.82rem; color:var(--muted); padding:10px 0;">No customers with phone numbers for this selection.</div>`;
+    } else {
+      spendListEl.innerHTML = top10Spend.map((c, idx) => `
+        <div class="leader-row">
+          <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <span class="leader-rank ${idx < 3 ? "top3" : ""}">${idx + 1}</span>
+            <div style="min-width:0;">
+              <div class="leader-name">${c.name}</div>
+              <div class="leader-phone">${c.phoneDisplay} • ${c.orderCount} ${c.orderCount === 1 ? "order" : "orders"}</div>
+            </div>
+          </div>
+          <div class="leader-metric">$${c.totalSpend.toFixed(2)}</div>
+        </div>
+      `).join("");
+    }
+
+    const ordersListEl = document.getElementById("top-orders-list");
+    if (top10Orders.length === 0) {
+      ordersListEl.innerHTML = `<div style="font-size:0.82rem; color:var(--muted); padding:10px 0;">No customers with phone numbers for this selection.</div>`;
+    } else {
+      ordersListEl.innerHTML = top10Orders.map((c, idx) => `
+        <div class="leader-row">
+          <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <span class="leader-rank ${idx < 3 ? "top3" : ""}">${idx + 1}</span>
+            <div style="min-width:0;">
+              <div class="leader-name">${c.name}</div>
+              <div class="leader-phone">${c.phoneDisplay} • $${c.totalSpend.toFixed(2)} spent</div>
+            </div>
+          </div>
+          <div class="leader-metric">${c.orderCount} ${c.orderCount === 1 ? "order" : "orders"}</div>
+        </div>
+      `).join("");
+    }
+
+    const searchedCustomers = allCustomers
+      .filter(c => {
+        if (!query) return true;
+        const nameMatch = c.name.toLowerCase().includes(query);
+        const phoneTextMatch = c.phoneDisplay.toLowerCase().includes(query);
+        const phoneDigitMatch = queryDigits.length > 0 && c.phoneKey.includes(queryDigits);
+        return nameMatch || phoneTextMatch || phoneDigitMatch;
+      })
+      .sort((a, b) => b.totalSpend - a.totalSpend || b.orderCount - a.orderCount || a.name.localeCompare(b.name));
+
+    document.getElementById("cust-directory-count").textContent =
+      `${searchedCustomers.length} ${searchedCustomers.length === 1 ? "customer" : "customers"}`;
+
+    const dirEl = document.getElementById("customer-directory-list");
+    if (searchedCustomers.length === 0) {
+      dirEl.innerHTML = `<div style="text-align:center; color:var(--muted); padding:22px 0; font-size:0.88rem;">No matching customers found.</div>`;
+    } else {
+      dirEl.innerHTML = searchedCustomers.map(c => `
+        <div class="customer-directory-item">
+          <div>
+            <div class="leader-name">${c.name}</div>
+            <div class="leader-phone">${c.phoneDisplay} • ${c.orderCount} ${c.orderCount === 1 ? "order" : "orders"}</div>
+          </div>
+          <div class="leader-metric">$${c.totalSpend.toFixed(2)}</div>
+        </div>
+      `).join("");
+    }
   }
 
   /* ================= PREP TAB LOGIC ================= */
@@ -3876,7 +4133,7 @@
 
   function exportBackup() {
     const payload = {
-      version: 25,
+      version: 27,
       exportedAt: new Date().toISOString(),
       settings,
       menu,
