@@ -1441,11 +1441,11 @@
       </div>
       <div class="total-row">
         <span>Delivery / Fee ($)</span>
-        <input type="text" inputmode="decimal" id="delivery-fee" value="0.00" style="width:82px; padding:4px 6px; text-align:right;" oninput="renderCart()" onblur="finalizeMoneyField(this, false)" onkeydown="handleMoneyEnter(event, this, false)" />
+        <input type="text" inputmode="decimal" id="delivery-fee" value="0.00" style="width:82px; padding:4px 6px; text-align:right;" onfocus="clearZeroOnFocus(this)" oninput="renderCart()" onblur="finalizeMoneyField(this, false)" onkeydown="handleMoneyEnter(event, this, false)" />
       </div>
       <div class="total-row">
         <span>Tip ($)</span>
-        <input type="text" inputmode="decimal" id="tip-amount" value="0.00" style="width:82px; padding:4px 6px; text-align:right;" oninput="renderCart()" onblur="finalizeMoneyField(this, false)" onkeydown="handleMoneyEnter(event, this, false)" />
+        <input type="text" inputmode="decimal" id="tip-amount" value="0.00" style="width:82px; padding:4px 6px; text-align:right;" onfocus="clearZeroOnFocus(this)" oninput="renderCart()" onblur="finalizeMoneyField(this, false)" onkeydown="handleMoneyEnter(event, this, false)" />
       </div>
       <div class="total-row" id="order-total-row" style="display:none; font-weight:700;">
         <span>Order Total</span>
@@ -1776,7 +1776,7 @@
       </div>
       <div class="field-wrap">
         <label>Additional Charge ($)</label>
-        <input type="text" inputmode="decimal" id="modal-extra-charge" placeholder="0.00" onblur="finalizeMoneyField(this, true)" onkeydown="handleMoneyEnter(event, this, true)" />
+        <input type="text" inputmode="decimal" id="modal-extra-charge" placeholder="0.00" onfocus="clearZeroOnFocus(this)" onblur="finalizeMoneyField(this, true)" onkeydown="handleMoneyEnter(event, this, true)" />
       </div>
     </div>
     <button class="btn-primary" onclick="confirmAddItem()">Add to Order</button>
@@ -1794,7 +1794,7 @@
     </div>
     <div class="form-group">
       <label>Price ($)</label>
-      <input type="text" inputmode="decimal" id="custom-price" placeholder="45.00" onblur="finalizeMoneyField(this, true)" onkeydown="handleMoneyEnter(event, this, true)" />
+      <input type="text" inputmode="decimal" id="custom-price" placeholder="45.00" onfocus="clearZeroOnFocus(this)" onblur="finalizeMoneyField(this, true)" onkeydown="handleMoneyEnter(event, this, true)" />
     </div>
     <div class="form-group">
       <label>Quantity</label>
@@ -1814,7 +1814,7 @@
       </div>
       <div class="field-wrap">
         <label>Additional Charge ($)</label>
-        <input type="text" inputmode="decimal" id="custom-extra-charge" placeholder="0.00" onblur="finalizeMoneyField(this, true)" onkeydown="handleMoneyEnter(event, this, true)" />
+        <input type="text" inputmode="decimal" id="custom-extra-charge" placeholder="0.00" onfocus="clearZeroOnFocus(this)" onblur="finalizeMoneyField(this, true)" onkeydown="handleMoneyEnter(event, this, true)" />
       </div>
     </div>
     <button class="btn-primary" onclick="confirmCustomItem()">Add Custom Item</button>
@@ -1940,6 +1940,14 @@
   }
 
   /* ================= ON-BLUR MONETARY FORMATTING (.00 ONLY ON WHOLE NUMBERS) ================= */
+  function clearZeroOnFocus(input) {
+    if (!input) return;
+    const trimmed = String(input.value || "").trim();
+    if (trimmed === "0.00" || trimmed === "0") {
+      input.value = "";
+    }
+  }
+
   function formatMoneyOnFinish(raw, allowEmpty) {
     const str = String(raw ?? "").trim();
     if (!str) return allowEmpty ? "" : "0.00";
@@ -4212,7 +4220,7 @@
 
   function exportBackup() {
     const payload = {
-      version: 30,
+      version: 31,
       exportedAt: new Date().toISOString(),
       settings,
       menu,
