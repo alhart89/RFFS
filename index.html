@@ -28,7 +28,7 @@
       --success: #16a34a;
       --edit-blue: #2563eb;
       --radius: 12px;
-      --header-h: 54px;
+      --header-h: 84px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -94,48 +94,43 @@
     header {
       background: var(--primary);
       color: #fff;
-      padding: 10px 12px;
-      min-height: var(--header-h);
+      padding: 8px 12px;
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       z-index: 40;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: nowrap;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
       width: 100%;
       box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     }
     header h1 {
-      font-size: 0.98rem;
+      font-size: 1rem;
       font-weight: 700;
       letter-spacing: 0.3px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      min-width: 0;
-      flex: 0 1 auto;
     }
     .header-actions {
       display: flex;
-      gap: 4px;
+      gap: 5px;
       flex-wrap: nowrap;
       overflow-x: auto;
       max-width: 100%;
+      padding-bottom: 2px;
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
-      flex: 1 1 auto;
-      justify-content: flex-end;
     }
     .header-actions::-webkit-scrollbar { display: none; }
     .btn-sm {
       background: rgba(255,255,255,0.15);
       color: #fff;
       border: 1px solid rgba(255,255,255,0.25);
-      padding: 6px 8px;
+      padding: 6px 9px;
       border-radius: 8px;
       font-size: 0.75rem;
       font-weight: 600;
@@ -4217,7 +4212,7 @@
 
   function exportBackup() {
     const payload = {
-      version: 29,
+      version: 30,
       exportedAt: new Date().toISOString(),
       settings,
       menu,
